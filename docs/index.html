@@ -8,129 +8,158 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231327b5'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23fafaf7'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/embedded.css">
 <style>
-/* 一本家里的账：灰白纸面，一个强调色取自 logo 的蓝，数字用等宽，每一行都对得上；橙子只在 logo 里出现 */
-:root{
-  --paper:#f3f3ef;--raised:#fbfbf8;--ink:#1c1d1f;--ink2:#55585d;--ink3:#80838a;--rule:rgba(28,29,31,.12);
-  --accent:#1327b5;--accent-ink:#f4f6ff;--panel:#17181a;--panel-ink:#e7e7e2;--panel-dim:#8d9097;--ok:#7fc79a;
-  --sans:"Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-  --mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --ease:cubic-bezier(.2,.7,.2,1)
-}
-@media (prefers-color-scheme:dark){:root{--paper:#141517;--raised:#1b1c1f;--ink:#ececE8;--ink2:#a4a7ad;--ink3:#7b7e85;--rule:rgba(236,236,232,.13);--accent:#8f9dff;--accent-ink:#0a1040;--panel:#0d0e0f;--panel-ink:#e2e2dd}}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.7 var(--sans)}
-a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:4px;transition:text-decoration-color .15s var(--ease),color .15s var(--ease)}
-a:hover{text-decoration-color:currentColor;color:var(--accent)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+a{text-decoration:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
-.top{display:flex;justify-content:space-between;align-items:center;height:72px;border-bottom:1px solid var(--rule)}
-.brand{font:500 16px var(--sans);letter-spacing:.01em;display:flex;align-items:center;gap:12px}
-.brand i{width:28px;height:28px;border-radius:50%;display:block}
-.top nav{display:flex;gap:28px;align-items:center;font-size:15px;color:var(--ink2)}
-.top nav a{text-decoration:none}
-button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:8px;min-height:36px;padding:4px 12px;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
-button:hover{background:var(--raised);border-color:var(--ink3)}
-button:active{transform:scale(.98)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;padding-block:96px 104px}
-h1{font:500 clamp(40px,6vw,72px)/1.08 var(--sans);letter-spacing:-.02em;margin:0 0 24px;text-wrap:balance}
-h1 span{color:var(--accent)}
-.lead{font-size:19px;color:var(--ink2);max-width:30em;margin:0 0 40px}
-.actions{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-.primary{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:var(--accent);color:var(--accent-ink);border-radius:8px;text-decoration:none;font-weight:500;transition:filter .15s var(--ease)}
-.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
-.logo{width:100%;aspect-ratio:1/1;max-width:520px;margin-left:auto;border-radius:12px}
-.term{background:var(--panel);color:var(--panel-ink);border-radius:12px;font:400 13.5px/1.75 var(--mono);overflow:hidden}
-.term .bar{display:flex;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--panel-dim);font-size:12px}
-.term pre{margin:0;padding:20px;white-space:pre;overflow-x:auto}
-.term .dim{color:var(--panel-dim)}
-.term .ok{color:var(--ok)}
-section{padding-block:96px;border-top:1px solid var(--rule)}
-.hero>*,.grid2>*{min-width:0}
+.rise{opacity:0;transform:translateY(10px);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
+.rise.in{opacity:1;transform:none}
+section{padding-block:88px}
 .grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
-h2{font:500 clamp(28px,3.4vw,40px)/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance}
-.note{color:var(--ink2);margin:0}
-.box{border:1px solid var(--rule);border-radius:12px;background:var(--raised);overflow:hidden}
-.box .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink2)}
-.box pre{margin:0;padding:20px;font:400 14.5px/1.8 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.seq{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:16px}
-.seq li{display:grid;grid-template-columns:32px 1fr;gap:12px;color:var(--ink2);font-size:15px}
-.seq b{color:var(--ink);font-weight:500}
-.seq em{font:500 13px var(--mono);font-style:normal;color:var(--accent);padding-top:3px}
-.tabs{display:flex;gap:8px;margin:0 0 16px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.ledger{width:100%;border-collapse:collapse;font-size:16px}
-.ledger th{font:500 12px var(--mono);color:var(--ink3);text-align:left;padding:0 0 12px;border-bottom:1px solid var(--ink3);letter-spacing:.02em}
-.ledger td{padding:16px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
-.ledger td:first-child{width:28%;font-weight:500}
-.ledger td:nth-child(3),.ledger th:nth-child(3){text-align:right;width:88px;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.ledger td:nth-child(3){font-size:15px}
-.ledger tr:hover td{background:var(--raised)}
-.ledger td{color:var(--ink2)}
-.ledger td:first-child a{color:var(--ink)}
-.flow{border:1px solid var(--rule);border-radius:12px;overflow-x:auto;background:#fffdf8}
-.flow img{display:block;width:100%;min-width:760px;height:auto}
-.limits{margin:0;padding:0;list-style:none;display:grid;gap:16px;max-width:46em}
-.limits li{padding-left:24px;position:relative;color:var(--ink2)}
-.limits li::before{content:"";position:absolute;left:0;top:13px;width:8px;height:1px;background:var(--ink3)}
-footer{padding-block:48px 64px;border-top:1px solid var(--rule);color:var(--ink3);font-size:14px;display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+.grid2>*{min-width:0}
+h2{margin:0 0 16px;text-wrap:balance}
+.kicker{margin:0 0 14px}
+.note{margin:0}
+.seq{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:18px}
+.seq li{display:grid;grid-template-columns:36px 1fr;gap:14px}
+.tabs{display:flex;gap:8px;margin:32px 0 14px}
+.box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.box .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
+button{font:inherit;cursor:pointer;color:inherit;background:transparent}
+button:active{transform:scale(.98)}
+.journey{position:relative;margin-top:52px}
+.stations{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;position:relative}
+.limits{margin:32px 0 0;padding:0;list-style:none;display:grid;gap:14px;max-width:46em}
+footer{padding-block:44px 60px;display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 [hidden]{display:none!important}
-@media (max-width:900px){.hero,.grid2{grid-template-columns:1fr;gap:40px}.hero{padding-block:56px 64px}section{padding-block:64px}.top nav a.hide{display:none}.ledger td:first-child{width:36%}}
-@media (max-width:560px){.ledger td:nth-child(2){display:none}.ledger th:nth-child(2){display:none}.ledger td:first-child{width:auto}}
+.term pre{margin:0;white-space:pre;overflow-x:auto}
+.term .ln{opacity:0;animation:lnin .3s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes lnin{from{opacity:0}to{opacity:1}}
+@media (max-width:900px){
+  .grid2{grid-template-columns:1fr;gap:36px}
+  section{padding-block:60px}
+  .stations{grid-template-columns:1fr;gap:24px}
+  .station{display:grid;grid-template-columns:19px 1fr;gap:16px}
+  .journey .line{left:9px;right:auto;top:0;bottom:0;width:1px;height:auto}
+}
+
+:root{--bg:#08090a;--panel:#0f1011;--panel2:#141516;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.05);--ink:#f7f8f8;--ink2:#9ba0a8;--ink3:#62666d;--accent:#f0760a;--ok:#4cc38a;
+--sans:"Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:hover{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;background:rgba(8,9,10,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line2)}
+.top .in{display:flex;justify-content:space-between;align-items:center;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand i{width:22px;height:22px;border-radius:6px;display:block}
+.brand small{font:400 11px var(--mono);letter-spacing:.1em;color:var(--ink3)}
+.top nav{display:flex;gap:24px;align-items:center;font-size:14px;color:var(--ink2)}
+.top nav a:hover{color:var(--ink)}
+button{border:1px solid var(--line);border-radius:6px;min-height:30px;padding:2px 10px;font-size:13px;color:var(--ink2)}
+button:hover{background:var(--panel2);color:var(--ink)}
+.hero{padding-block:96px 64px;text-align:left;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(720px 320px at 50% -60px,rgba(255,255,255,.05),transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:0 0 28px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+h1{font-size:clamp(40px,5.6vw,64px);line-height:1.08;font-weight:600;letter-spacing:-.03em;margin:0 0 22px;max-width:13em}
+h1 span{color:var(--ink3)}
+.lead{font-size:17px;color:var(--ink2);max-width:34em;margin:0 0 34px}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.primary{display:inline-flex;align-items:center;min-height:38px;padding:0 18px;background:var(--ink);color:#08090a;border-radius:6px;font-weight:500;font-size:14px}
+.primary:hover{background:#fff;color:#08090a}
+.ghost{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink2)}
+.ghost:hover{color:var(--ink);background:var(--panel2)}
+.proof{display:flex;gap:28px;margin-top:44px;font-size:13px;color:var(--ink3);flex-wrap:wrap}
+.proof b{color:var(--ink);font:500 13px var(--mono)}
+.term{margin-top:56px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+.term .bar{display:flex;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line2);color:var(--ink3);font:400 12px var(--mono)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#2a2c2e;display:block}
+.term .bar span{margin-left:8px}
+.term pre{padding:20px 22px;font:400 13px/1.85 var(--mono);color:#d6d9de}
+.term .dim{color:var(--ink3)}
+.term .ok{color:var(--ok)}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:600;letter-spacing:-.02em}
+.kicker{font:500 12px var(--mono);letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.note{color:var(--ink2)}
+.seq li{color:var(--ink2);font-size:14px}
+.seq b{color:var(--ink);font-weight:500}
+.seq em{font:500 13px var(--mono);font-style:normal;color:var(--ink3);border:1px solid var(--line);border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.box{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.box .bar{padding:11px 16px;border-bottom:1px solid var(--line2);font-size:13px;color:var(--ink3)}
+.box pre{padding:18px;font:400 13.5px/1.8 var(--mono);color:#d6d9de}
+.tabs button[aria-selected=true]{background:var(--ink);color:#08090a;border-color:var(--ink)}
+.group{margin-top:44px}
+.grouphead{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.grouphead h3{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+.grouphead span{font-size:13px;color:var(--ink3)}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px 1fr auto auto;gap:18px;align-items:baseline;padding:14px 10px;border-bottom:1px solid var(--line2);transition:background-color .15s}
+.row:hover{background:var(--panel)}
+.row .no{font:400 12px var(--mono);color:var(--ink3)}
+.row h4{margin:0 0 2px;font-size:15px;font-weight:500}
+.row h4 a:hover{color:var(--accent)}
+.row p{margin:0;color:var(--ink2);font-size:13.5px}
+.rpath{font:400 12px var(--mono);color:var(--ink3)}
+.rtests{font:400 12px var(--mono);color:var(--ink3);white-space:nowrap}
+.rtests b{color:var(--ok);font-weight:500}
+.journey .line{position:absolute;left:0;right:0;top:5px;height:1px;background:var(--line)}
+.journey .fill{position:absolute;left:0;top:5px;height:1px;width:0;background:var(--accent)}
+.station .dot{width:11px;height:11px;border-radius:50%;background:var(--bg);border:1px solid var(--ink3);margin-bottom:16px;position:relative;z-index:1;transition:background-color .25s,border-color .25s}
+.station.lit .dot{background:var(--accent);border-color:var(--accent)}
+.station h4{margin:0 0 3px;font-size:15px;font-weight:600}
+.station .tool{font:400 12px var(--mono);color:var(--ink3);display:block;margin-bottom:6px}
+.station p{margin:0;color:var(--ink2);font-size:13.5px}
+.limits li{padding-left:22px;position:relative;color:var(--ink2)}
+.limits li::before{content:"";position:absolute;left:0;top:12px;width:8px;height:1px;background:var(--accent)}
+footer{border-top:1px solid var(--line2);color:var(--ink3);font-size:13px}
+@media (max-width:900px){.top nav a.hide{display:none}.row{grid-template-columns:36px 1fr auto}.rpath{display:none}.station .dot{margin-bottom:0}}
+
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-  <div class="brand"><i class="mark" role="img" aria-label="logo"></i><span data-zh="橙子之家" data-en="OrangeHouse">橙子之家</span></div>
+
+<header class="top"><div class="wrap in">
+  <div class="brand"><i class="mark" role="img" aria-label="logo"></i><span><span data-zh="橙子之家" data-en="OrangeHouse">橙子之家</span><small id="brand-sub">ORANGEHOUSE</small></span></div>
   <nav><a class="hide" href="#deploy" data-zh="安装" data-en="Install">安装</a><a class="hide" href="#parts" data-zh="清单" data-en="Contents">清单</a><a data-repo href="#" data-zh="源码" data-en="Source">源码</a><button id="lang" type="button">English</button></nav>
-</header>
-
-<div class="hero">
-  <div>
-    <h1 data-zh-html="AI 会忘，<br><span>程序不会</span>" data-en-html="AI forgets.<br><span>Programs don't</span>">AI 会忘，<br><span>程序不会</span></h1>
-    <p class="lead" data-zh="规矩、记忆和检查，写成放在你电脑上的文件和小程序。换哪家 AI 来干活，都先过同一道检查。" data-en="Rules, memory and checks live as files and small programs on your own computer. Whichever AI does the work, it passes the same checks first.">规矩、记忆和检查，写成放在你电脑上的文件和小程序。换哪家 AI 来干活，都先过同一道检查。</p>
-    <div class="actions"><a class="primary" href="#deploy" data-zh="交给我的 AI 助手去装" data-en="Hand it to my AI assistant">交给我的 AI 助手去装</a><a data-repo href="#" data-zh="读源码" data-en="Read the source">读源码</a></div>
+</div></header>
+<div class="wrap hero">
+  <p class="eyebrow"><i></i><span data-zh="放在你自己电脑上的私人 AI 系统" data-en="A private AI system on your own computer">放在你自己电脑上的私人 AI 系统</span></p>
+  <h1 data-zh-html="AI 会忘，<span>程序不会</span>" data-en-html="AI forgets. <span>Programs don't</span>">AI 会忘，<span>程序不会</span></h1>
+  <p class="lead" data-zh="规矩、记忆和检查，写成放在你电脑上的文件和小程序。换哪家 AI 来干活，都先过同一道检查。" data-en="Rules, memory and checks live as files and small programs on your own computer. Whichever AI does the work, it passes the same checks first.">规矩、记忆和检查，写成放在你电脑上的文件和小程序。换哪家 AI 来干活，都先过同一道检查。</p>
+  <div class="actions"><a class="primary" href="#deploy" data-zh="交给我的 AI 助手去装" data-en="Hand it to my AI assistant">交给我的 AI 助手去装</a><a class="ghost" data-repo href="#" data-zh="读源码" data-en="Read the source">读源码</a></div>
+  <div class="proof">
+    <span><b>13</b> <span data-zh="样工具，可分开用" data-en="parts, usable separately">样工具，可分开用</span></span>
+    <span><b>402</b> <span data-zh="条自测，装好就跑" data-en="self-tests, run on install">条自测，装好就跑</span></span>
+    <span><b>MIT</b> <span data-zh="开源许可" data-en="open-source license">开源许可</span></span>
+    <span><b>0</b> <span data-zh="数据离开你的电脑" data-en="data leaves your computer">数据离开你的电脑</span></span>
   </div>
-  <div class="logo" role="img" aria-label="An orange with the word Agent written on it"></div>
-</div>
+  <div class="term" role="img" aria-label="installer output">
+    <div class="bar"><i></i><i></i><i></i><span>tools/installer/install.py</span></div>
+<pre id="termout"></pre>
+  </div>
 </div>
 
-<section id="deploy"><div class="wrap grid2">
-  <div>
+
+<section class="deploy" id="deploy"><div class="wrap grid2">
+  <div class="rise">
+    <p class="kicker" data-zh="安装" data-en="INSTALL">安装</p>
     <h2 data-zh="复制这段话，交给你的 AI 助手" data-en="Copy this and give it to your AI assistant">复制这段话，交给你的 AI 助手</h2>
     <p class="note" data-zh="适用于能在你电脑上运行命令的助手，比如 Claude Code、Codex。装到 Mac mini、其他苹果电脑或 Windows 电脑都行。网页里的聊天窗口碰不到你的电脑，用不了。" data-en="For assistants that can run commands on your computer, such as Claude Code or Codex. Works on a Mac mini, another Mac or a Windows PC. A chat window in a browser cannot reach your computer.">适用于能在你电脑上运行命令的助手，比如 Claude Code、Codex。装到 Mac mini、其他苹果电脑或 Windows 电脑都行。网页里的聊天窗口碰不到你的电脑，用不了。</p>
     <ol class="seq">
-      <li><em>1</em><span><b data-zh="查电脑" data-en="Checks">查电脑</b><br><span data-zh="看有没有 Python 3.9 和 Git。" data-en="Looks for Python 3.9 and Git.">看有没有 Python 3.9 和 Git。</span></span></li>
-      <li><em>2</em><span><b data-zh="问你几句" data-en="Asks you">问你几句</b><br><span data-zh="装到哪、有哪些订阅、想要哪几样。" data-en="Where to install, what you have, what you want.">装到哪、有哪些订阅、想要哪几样。</span></span></li>
-      <li><em>3</em><span><b data-zh="给你看计划" data-en="Shows the plan">给你看计划</b><br><span data-zh="你同意才动手。不覆盖、不删你的文件。" data-en="Nothing is written until you agree. Nothing is overwritten.">你同意才动手。不覆盖、不删你的文件。</span></span></li>
-      <li><em>4</em><span><b data-zh="装完自测" data-en="Tests">装完自测</b><br><span data-zh="跑每一样自带的测试，把结果告诉你。" data-en="Runs each part's own tests and reports.">跑每一样自带的测试，把结果告诉你。</span></span></li>
+      <li><em data-zh="一" data-en="1">一</em><span><b data-zh="查电脑" data-en="Checks">查电脑</b><br><span data-zh="看有没有 Python 3.9 和 Git。" data-en="Looks for Python 3.9 and Git.">看有没有 Python 3.9 和 Git。</span></span></li>
+      <li><em data-zh="二" data-en="2">二</em><span><b data-zh="问你几句" data-en="Asks you">问你几句</b><br><span data-zh="装到哪、有哪些订阅、想要哪几样。" data-en="Where to install, what you have, what you want.">装到哪、有哪些订阅、想要哪几样。</span></span></li>
+      <li><em data-zh="三" data-en="3">三</em><span><b data-zh="给你看计划" data-en="Shows the plan">给你看计划</b><br><span data-zh="你同意才动手。不覆盖、不删你的文件。" data-en="Nothing is written until you agree. Nothing is overwritten.">你同意才动手。不覆盖、不删你的文件。</span></span></li>
+      <li><em data-zh="四" data-en="4">四</em><span><b data-zh="装完自测" data-en="Tests">装完自测</b><br><span data-zh="跑每一样自带的测试，把结果告诉你。" data-en="Runs each part's own tests and reports.">跑每一样自带的测试，把结果告诉你。</span></span></li>
     </ol>
   </div>
-  <div>
+  <div class="rise">
     <div class="box">
       <div class="bar"><span data-zh="发给助手的话" data-en="Message for your assistant">发给助手的话</span><button type="button" data-copy="prompt" data-zh="复制" data-en="Copy">复制</button></div>
       <pre id="prompt"></pre>
     </div>
-    <div style="height:40px"></div>
-  <div class="term" role="img" aria-label="installer output">
-      <div class="bar"><span>tools/installer/install.py</span><span>2026-12-01</span></div>
-<pre><span class="dim">$ python3 tools/installer/install.py --answers a.json --yes</span>
-
-houserules          <span class="ok">ok</span>  self-check passed
-kickoff             <span class="ok">ok</span>  15 tests
-writing-check       <span class="ok">ok</span>  35 tests
-local-core          <span class="ok">ok</span>  36 tests
-outbox              <span class="ok">ok</span>  18 tests
-dispatch-lite       <span class="ok">ok</span>  17 tests
-schedule-check      <span class="ok">ok</span>  27 tests
-daily-brief         <span class="ok">ok</span>  18 tests
-reading-collector   <span class="ok">ok</span>  23 tests
-
-<span class="dim">report  orangehouse/INSTALL-REPORT.md</span></pre>
-    </div>
-    <div style="height:40px"></div>
     <div class="tabs" role="tablist"><button type="button" role="tab" data-os="mac" aria-selected="true">macOS</button><button type="button" role="tab" data-os="win" aria-selected="false">Windows</button></div>
     <div class="box">
       <div class="bar"><span data-zh="想自己装，需要 Python 3.9 和 Git" data-en="To install it yourself you need Python 3.9 and Git">想自己装，需要 Python 3.9 和 Git</span><button type="button" data-copy="cmd" data-zh="复制" data-en="Copy">复制</button></div>
@@ -140,18 +169,24 @@ reading-collector   <span class="ok">ok</span>  23 tests
 </div></section>
 
 <section id="parts"><div class="wrap">
-  <h2 data-zh="清单" data-en="Contents">清单</h2>
-  <p class="note" style="margin-bottom:40px" data-zh="十三样，可以分开用。右边是每一样自带的测试条数，装好后会跑一遍。" data-en="Thirteen parts you can use separately. The right column is how many tests each one ships with; the installer runs them.">十三样，可以分开用。右边是每一样自带的测试条数，装好后会跑一遍。</p>
-  <table class="ledger"><thead><tr><th data-zh="名字" data-en="NAME">名字</th><th data-zh="做什么" data-en="WHAT IT DOES">做什么</th><th data-zh="测试" data-en="TESTS">测试</th></tr></thead><tbody id="list"></tbody></table>
+  <p class="kicker" data-zh="清单" data-en="CONTENTS">清单</p>
+  <h2 data-zh="十三样，分三组" data-en="Thirteen parts, three groups">十三样，分三组</h2>
+  <p class="note" style="max-width:44em" data-zh="可以分开用。每行右边是它自带的测试条数，装好后安装程序会跑一遍，跑不过的不算装好。" data-en="You can use them separately. The number on each row is how many tests it ships with; the installer runs them, and anything that fails does not count as installed.">可以分开用。每行右边是它自带的测试条数，装好后安装程序会跑一遍，跑不过的不算装好。</p>
+  <div id="groups"></div>
 </div></section>
 
 <section><div class="wrap">
+  <p class="kicker" data-zh="工作方式" data-en="HOW IT WORKS">工作方式</p>
   <h2 data-zh="一件活怎么走" data-en="How one task travels">一件活怎么走</h2>
-  <p class="note" style="margin-bottom:40px;max-width:44em" data-zh="干活的不给自己打分，放行前由程序检查。图里每一步在仓库里都有对应的工具。它们目前是分开的，还没有一条命令把整条路串起来。" data-en="The worker never grades its own work, and programs check before anything passes. Every step has a tool in the repository. They are separate today; no single command runs the whole path.">干活的不给自己打分，放行前由程序检查。图里每一步在仓库里都有对应的工具。它们目前是分开的，还没有一条命令把整条路串起来。</p>
-  <div class="flow"><img id="flowimg" src="assets/flow.zh-CN.svg" alt="一件活怎么走"></div>
+  <p class="note" style="max-width:44em" data-zh="干活的不给自己打分，放行前由程序检查。每一步在仓库里都有对应的工具；它们目前是分开的，还没有一条命令把整条路串起来。" data-en="The worker never grades its own work, and programs check before anything passes. Every step has a tool in the repository. They are separate today; no single command runs the whole path.">干活的不给自己打分，放行前由程序检查。每一步在仓库里都有对应的工具；它们目前是分开的，还没有一条命令把整条路串起来。</p>
+  <div class="journey">
+    <div class="line"></div><div class="fill" id="jfill"></div>
+    <div class="stations" id="stations"></div>
+  </div>
 </div></section>
 
 <section><div class="wrap">
+  <p class="kicker" data-zh="边界" data-en="LIMITS">边界</p>
   <h2 data-zh="装之前先知道" data-en="Know before you install">装之前先知道</h2>
   <ul class="limits">
     <li data-zh="它不调用任何模型，也不替你保管订阅登录。用哪家 AI，由你自己接。" data-en="It calls no model and stores no subscription login. You connect your own AI.">它不调用任何模型，也不替你保管订阅登录。用哪家 AI，由你自己接。</li>
@@ -162,60 +197,124 @@ reading-collector   <span class="ok">ok</span>  23 tests
 </div></section>
 
 <footer class="wrap"><span data-zh="MIT 许可 · OrangeHouse contributors" data-en="MIT License · OrangeHouse contributors">MIT 许可 · OrangeHouse contributors</span><span>IBM Plex, SIL OFL 1.1 · <span data-zh="版面按 unslop 的做法检查过，作者 Damir Sokolovsky，CC BY 4.0" data-en="Layout reviewed with the unslop method by Damir Sokolovsky, CC BY 4.0">版面按 unslop 的做法检查过，作者 Damir Sokolovsky，CC BY 4.0</span></span></footer>
-
 <script>
 (function(){
   var site = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
   if (site.slice(-1) !== '/') site += '/';
   var m = location.hostname.match(/^([^.]+)\.github\.io$/);
-  var repo = m ? 'https://github.com/' + m[1] + '/' + (location.pathname.split('/')[1] || 'orangehouse') : '';
-  var P = [
-    ['houserules','家规','模板、回收站、备份、写入拦截、状态检查、任务清单','House rules','Templates, recycle bin, backup, write guard, state check, task list',121],
-    ['tools/writing-check','写作检查','查要对外发的文字里有没有套话','Writing check','Flags stock phrases in text you plan to publish',35],
-    ['tools/local-core','把关五件套','选另一家核对、范围检查、证据指纹、隐私扫描','Gate tools','Reviewer choice, scope check, fingerprints, privacy scan',36],
-    ['tools/kickoff','开工程序','每次开工先把规矩和进度印出来','Start of work','Prints rules and status before any work starts',15],
-    ['tools/outbox','统一出口','要告诉你的话只走一个口，分四档','One outlet','One gate for messages to you, four levels',18],
-    ['tools/status-board','看板','一条消息随时刷新，显示现在在干什么','Status board','One message that stays current',26],
-    ['tools/daily-brief','早报','从本地文件生成过去一天的小结','Daily brief','A summary of the past day, from local files',18],
-    ['tools/schedule-check','定时复查','查定时程序还在不在、上次跑得怎样','Schedule check','Are your scheduled jobs alive, and how did they go',27],
-    ['tools/reading-collector','收藏与阅读','把链接变成以后搜得到的卡片','Reading cards','Turns links into searchable cards',23],
-    ['tools/dispatch-lite','按余量派活','干活的那一家不能验自己，最小版','Quota dispatch','The worker never reviews itself, minimal version',17],
-    ['tools/assistant-isolation','工作私事分开','两个助理的搭法和检查程序','Two assistants','A guide and checkers for keeping private life apart',30],
-    ['tools/installer','安装向导','问几句，装好，自测','Installer','Asks, installs, tests',9],
-    ['tools/esp32-phone','专用手机','旧手机加小板子，撞到付款画面就停手','Spare phone','Old phone plus a small board, stops at payment screens',27]
+  var repo = m ? 'https://github.com/' + m[1] + '/' + (location.pathname.split('/')[1] || 'orangehouse') : 'https://github.com/philip-wong2026/orangehouse';
+  var G=[
+    [['把关','先立规矩，再谈干活'],['Gatekeeping','Rules first, then work'],[
+      ['houserules','家规','模板、回收站、备份、写入拦截、状态检查、任务清单','House rules','Templates, recycle bin, backup, write guard, state check, task list',121],
+      ['tools/local-core','把关五件套','选另一家核对、范围检查、证据指纹、隐私扫描','Gate tools','Reviewer choice, scope check, fingerprints, privacy scan',36],
+      ['tools/writing-check','写作检查','查要对外发的文字里有没有套话','Writing check','Flags stock phrases in text you plan to publish',35],
+      ['tools/dispatch-lite','按余量派活','干活的那一家不能验自己，最小版','Quota dispatch','The worker never reviews itself, minimal version',17]
+    ]],
+    [['日常','每天替你盯着'],['Daily','Watching over the day'],[
+      ['tools/kickoff','开工程序','每次开工先把规矩和进度印出来','Start of work','Prints rules and status before any work starts',15],
+      ['tools/outbox','统一出口','要告诉你的话只走一个口，分四档','One outlet','One gate for messages to you, four levels',18],
+      ['tools/status-board','看板','一条消息随时刷新，显示现在在干什么','Status board','One message that stays current',26],
+      ['tools/daily-brief','早报','从本地文件生成过去一天的小结','Daily brief','A summary of the past day, from local files',18],
+      ['tools/schedule-check','定时复查','查定时程序还在不在、上次跑得怎样','Schedule check','Are your scheduled jobs alive, and how did they go',27],
+      ['tools/reading-collector','收藏与阅读','把链接变成以后搜得到的卡片','Reading cards','Turns links into searchable cards',23]
+    ]],
+    [['接入','装上它，隔开它'],['Setup','Install it, keep it apart'],[
+      ['tools/installer','安装向导','问几句，装好，自测','Installer','Asks, installs, tests',9],
+      ['tools/assistant-isolation','工作私事分开','两个助理的搭法和检查程序','Two assistants','A guide and checkers for keeping private life apart',30],
+      ['tools/esp32-phone','专用手机','旧手机加小板子，撞到付款画面就停手','Spare phone','Old phone plus a small board, stops at payment screens',27]
+    ]]
+  ];
+  var S=[
+    ['派活','dispatch-lite','按各家剩余额度派活，干活的那一家不能验自己。','Dispatch','dispatch-lite','Work goes by remaining quota; the worker never reviews itself.'],
+    ['干活','你自己的 AI','开工先印规矩和进度（kickoff），照家规写文件。','Work','your own AI','Rules and status print first (kickoff); files follow the house rules.'],
+    ['检查','local-core','范围、证据指纹、隐私扫描，程序逐项核对，不靠自觉。','Check','local-core','Scope, fingerprints, privacy scan — programs verify, not goodwill.'],
+    ['放行','outbox','要告诉你的话只走一个口，分四档，该拦的拦下。','Release','outbox','One gate for messages to you, four levels; what should stop, stops.'],
+    ['汇报','daily-brief','一天干了什么，从本地文件生成小结，随时可查。','Report','daily-brief','What got done today, summarized from local files, always checkable.']
   ];
   var lang = (navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
   try { lang = localStorage.getItem('oh-lang') || lang; } catch (e) {}
   var os = /Windows/.test(navigator.userAgent) ? 'win' : 'mac';
   var $ = function (id) { return document.getElementById(id); };
   function texts() {
-    var repoText = repo || (lang === 'zh' ? '<本项目的 GitHub 仓库地址>' : '<the GitHub address of this project>');
     $('prompt').textContent = lang === 'zh'
-      ? '请帮我在这台电脑上部署橙子之家（OrangeHouse）。\n\n安装说明：' + site + 'AGENT-INSTALL.md\n代码仓库：' + repoText + '\n\n先把安装说明整份读完，再一步步做。装之前先问我问题、给我看计划，我同意了才动手。不要覆盖或删除我的任何文件，不要向我要密码或密钥。装完用大白话告诉我装了什么、在哪里、哪些还要我自己接。'
-      : 'Please install OrangeHouse on this computer.\n\nInstall guide: ' + site + 'AGENT-INSTALL.md\nRepository: ' + repoText + '\n\nRead the whole guide first, then follow it step by step. Ask me the questions and show me the plan before writing anything. Do not overwrite or delete my files and do not ask for passwords or keys. At the end tell me in plain words what was installed, where, and what I still have to connect myself.';
+      ? '请帮我在这台电脑上部署橙子之家（OrangeHouse）。\n\n安装说明：' + site + 'AGENT-INSTALL.md\n代码仓库：' + repo + '\n\n先把安装说明整份读完，再一步步做。装之前先问我问题、给我看计划，我同意了才动手。不要覆盖或删除我的任何文件，不要向我要密码或密钥。装完用大白话告诉我装了什么、在哪里、哪些还要我自己接。'
+      : 'Please install OrangeHouse on this computer.\n\nInstall guide: ' + site + 'AGENT-INSTALL.md\nRepository: ' + repo + '\n\nRead the whole guide first, then follow it step by step. Ask me the questions and show me the plan before writing anything. Do not overwrite or delete my files and do not ask for passwords or keys. At the end tell me in plain words what was installed, where, and what I still have to connect myself.';
     var py = os === 'win' ? 'py -3' : 'python3';
-    $('cmd').textContent = 'git clone ' + repoText + ' orangehouse-src\ncd orangehouse-src\n' + py + ' tools/installer/install.py' + (lang === 'zh' ? ' --language zh-CN' : '');
+    $('cmd').textContent = 'git clone ' + repo + ' orangehouse-src\ncd orangehouse-src\n' + py + ' tools/installer/install.py' + (lang === 'zh' ? ' --language zh-CN' : '');
     document.querySelectorAll('[data-os]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-os') === os); });
   }
   function render() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.querySelectorAll('[data-' + lang + ']').forEach(function (e) { e.textContent = e.getAttribute('data-' + lang); });
     document.querySelectorAll('[data-' + lang + '-html]').forEach(function (e) { e.innerHTML = e.getAttribute('data-' + lang + '-html'); });
-    $('lang').textContent = lang === 'zh' ? 'English' : '中文';
-    var list = $('list'); list.textContent = '';
-    P.forEach(function (p) {
-      var tr = document.createElement('tr'), a = document.createElement('a'), td1 = document.createElement('td'), td2 = document.createElement('td'), td3 = document.createElement('td');
-      a.textContent = lang === 'zh' ? p[1] : p[3];
-      if (repo) a.href = repo + '/tree/main/' + p[0];
-      td1.appendChild(a); td2.textContent = lang === 'zh' ? p[2] : p[4]; td3.textContent = p[5];
-      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); list.appendChild(tr);
+    var lb = $('lang'); if (lb) lb.textContent = lang === 'zh' ? 'English' : '中文';
+    var bs = $('brand-sub'); if (bs) bs.style.display = lang === 'zh' ? '' : 'none';
+    var host = $('groups'); host.textContent = '';
+    var n = 0;
+    G.forEach(function (g) {
+      var sec = document.createElement('div'); sec.className = 'group';
+      var head = document.createElement('div'); head.className = 'grouphead';
+      var h3 = document.createElement('h3'); h3.textContent = lang === 'zh' ? g[0][0] : g[1][0];
+      var sp = document.createElement('span'); sp.textContent = lang === 'zh' ? g[0][1] : g[1][1];
+      head.appendChild(h3); head.appendChild(sp); sec.appendChild(head);
+      var rows = document.createElement('div'); rows.className = 'rows';
+      g[2].forEach(function (p) {
+        n++;
+        var r = document.createElement('div'); r.className = 'row rise in';
+        var no = document.createElement('span'); no.className = 'no'; no.textContent = String(n).padStart(2, '0');
+        var main = document.createElement('div'); main.className = 'rmain';
+        var h4 = document.createElement('h4'); var a = document.createElement('a');
+        a.textContent = lang === 'zh' ? p[1] : p[3]; a.href = repo + '/tree/main/' + p[0]; h4.appendChild(a);
+        var para = document.createElement('p'); para.textContent = lang === 'zh' ? p[2] : p[4];
+        main.appendChild(h4); main.appendChild(para);
+        var path = document.createElement('span'); path.className = 'rpath'; path.textContent = p[0];
+        var t = document.createElement('span'); t.className = 'rtests';
+        t.innerHTML = '<b>' + p[5] + '</b> ' + (lang === 'zh' ? '条自测' : 'tests');
+        r.appendChild(no); r.appendChild(main); r.appendChild(path); r.appendChild(t);
+        rows.appendChild(r);
+      });
+      sec.appendChild(rows); host.appendChild(sec);
     });
-    $('flowimg').src = lang === 'zh' ? 'assets/flow.zh-CN.svg' : 'assets/flow.svg';
-    $('flowimg').alt = lang === 'zh' ? '一件活怎么走' : 'How one task travels';
-    document.querySelectorAll('[data-repo]').forEach(function (a) { if (repo) a.href = repo; });
-    texts();
+    var st = $('stations'); st.textContent = '';
+    S.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'station rise in';
+      var dot = document.createElement('div'); dot.className = 'dot';
+      var body = document.createElement('div');
+      var h4 = document.createElement('h4'); h4.textContent = lang === 'zh' ? s[0] : s[3];
+      var tool = document.createElement('span'); tool.className = 'tool'; tool.textContent = lang === 'zh' ? s[1] : s[4];
+      var para = document.createElement('p'); para.textContent = lang === 'zh' ? s[2] : s[5];
+      body.appendChild(h4); body.appendChild(tool); body.appendChild(para);
+      d.appendChild(dot); d.appendChild(body); st.appendChild(d);
+    });
+    document.querySelectorAll('[data-repo]').forEach(function (a) { a.href = repo; });
+    texts(); journeyScroll();
   }
-  $('lang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('oh-lang', lang); } catch (e) {} render(); });
+  var lines=[
+    ['<span class="dim">$ python3 tools/installer/install.py --answers a.json --yes</span>',0],
+    ['',120],
+    ['houserules          <span class="ok">ok</span>  self-check passed',260],
+    ['kickoff             <span class="ok">ok</span>  15 tests',420],
+    ['writing-check       <span class="ok">ok</span>  35 tests',580],
+    ['local-core          <span class="ok">ok</span>  36 tests',740],
+    ['outbox              <span class="ok">ok</span>  18 tests',900],
+    ['dispatch-lite       <span class="ok">ok</span>  17 tests',1060],
+    ['schedule-check      <span class="ok">ok</span>  27 tests',1220],
+    ['daily-brief         <span class="ok">ok</span>  18 tests',1380],
+    ['reading-collector   <span class="ok">ok</span>  23 tests',1540],
+    ['',1700],
+    ['<span class="dim">report  orangehouse/INSTALL-REPORT.md</span>',1840]
+  ];
+  var out=$('termout');
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(out){
+    if(innerWidth<560){lines[0][0]='<span class="dim">$ python3 tools/installer/install.py</span>';}
+    lines.forEach(function(l){
+      var s=document.createElement('span'); s.className='ln'; s.innerHTML=l[0]+'\n';
+      if(reduced){s.style.animation='none';s.style.opacity=1;} else {s.style.animationDelay=l[1]+'ms';}
+      out.appendChild(s);
+    });
+  }
+  var lb=$('lang'); if(lb) lb.addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('oh-lang', lang); } catch (e) {} render(); });
   document.querySelectorAll('[data-os]').forEach(function (b) { b.addEventListener('click', function () { os = b.getAttribute('data-os'); texts(); }); });
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -225,8 +324,24 @@ reading-collector   <span class="ok">ok</span>  23 tests
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(node.textContent).then(function () { done(true); }, pick); else pick();
     });
   });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.rise').forEach(function(el){io.observe(el);});
+  var journey=document.querySelector('.journey'), fill=$('jfill');
+  function journeyScroll(){
+    if(!journey||reduced)return;
+    var stations=document.querySelectorAll('.station');
+    var r=journey.getBoundingClientRect(), vh=innerHeight;
+    var p=Math.min(1,Math.max(0,(vh*0.75-r.top)/(r.height+vh*0.25)));
+    if(fill){
+      if(innerWidth<=900){fill.style.width='2px';fill.style.height=(p*100)+'%';fill.style.top='0';}
+      else{fill.style.height='2px';fill.style.top='9px';fill.style.width=(p*100)+'%';}
+    }
+    stations.forEach(function(s,i){s.classList.toggle('lit',p>=(i+0.5)/stations.length);});
+  }
+  addEventListener('scroll',journeyScroll,{passive:true});
   render();
 })();
+
 </script>
 </body>
 </html>
