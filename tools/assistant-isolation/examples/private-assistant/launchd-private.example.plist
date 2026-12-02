@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.your-space.private-assistant</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>claude</string>
+    <string>--print</string>
+    <string>Check ~/your-space/handoff/requests and write one-sentence conclusions only.</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>~/your-space/private</string>
+
+  <key>Umask</key>
+  <integer>63</integer>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>CLAUDE_CONFIG_DIR</key>
+    <string>~/your-space/config/claude-private</string>
+    <key>ASSISTANT_ROLE</key>
+    <string>private</string>
+    <key>ASSISTANT_CHANNEL_MODE</key>
+    <string>local-only</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>~/your-space/sessions/private/stdout.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>~/your-space/sessions/private/stderr.log</string>
+</dict>
+</plist>

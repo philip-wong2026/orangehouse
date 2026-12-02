@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>橙子之家 OrangeHouse｜AI 会忘，程序不会</title>
+<meta name="description" content="放在你自己家里的私人 AI 系统。把一段话交给你的 AI 助手，让它装到你的 Mac mini 或 Windows 电脑上。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 15 16 4l13 11v13H3z' fill='%23f26b1d'/%3E%3Crect x='13' y='18' width='6' height='10' fill='%23fff3d6'/%3E%3C/svg%3E">
+<style>
+/* 傍晚的一栋房子：十三扇亮着的窗，一扇对应一批工具 */
+:root{--sky:#e9eef6;--sky2:#fdf1e4;--ink:#17213a;--soft:#52607d;--card:#ffffff;--line:#d5dcea;--orange:#d9560b;--glow:#ffc861;--wall:#25324f;--roof:#f26b1d;--code:#111a30;--codeink:#e8eefc;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--sky:#0b1122;--sky2:#1b1a33;--ink:#eef2fb;--soft:#a3b0cf;--card:#141c33;--line:#27324f;--orange:#ff8a3d;--wall:#1c2744;--code:#070c19}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.win{animation:none!important}}
+body{margin:0;font:17px/1.7 var(--sans);color:var(--ink);background:var(--sky)}
+a{color:var(--orange)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:18px}
+.brand{font-weight:800;letter-spacing:.02em}
+.brand i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--roof);margin-right:.5em}
+nav{display:flex;gap:14px;align-items:center;font-size:.95rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.45em .9em;min-height:42px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.hero{background:linear-gradient(180deg,var(--sky),var(--sky2));border-bottom:1px solid var(--line)}
+.hero>div.wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:center;padding-block:36px 60px}
+h1{font-size:clamp(2.4rem,6.4vw,4.4rem);line-height:1.08;margin:0 0 .35em;letter-spacing:-.01em;text-wrap:balance}
+h1 b{color:var(--orange)}
+.lead{font-size:1.15rem;color:var(--soft);max-width:34em;margin:0 0 1.6em}
+.cta{display:inline-block;background:var(--roof);color:#1b0d02;font-weight:700;text-decoration:none;border-radius:12px;padding:.8em 1.3em}
+.cta+a{margin-left:18px}
+figure{margin:0}
+.house{width:100%;height:auto;display:block}
+.win{fill:var(--glow);animation:on .6s ease both}
+.win:hover{fill:#fff1c4}
+@keyframes on{from{opacity:.55}to{opacity:1}}
+figcaption{text-align:center;color:var(--soft);font-size:.92rem;min-height:1.7em;margin-top:6px}
+section{padding-block:64px}
+h2{font-size:clamp(1.5rem,3.2vw,2.2rem);line-height:1.25;margin:0 0 .5em;text-wrap:balance}
+.sub{color:var(--soft);max-width:44em;margin:0 0 28px}
+.prompt{background:var(--code);color:var(--codeink);border-radius:16px;overflow:hidden;border:1px solid #2a3660}
+.prompt .bar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #2a3660;font-size:.92rem}
+.prompt button{background:var(--roof);border-color:var(--roof);color:#1b0d02;font-weight:700}
+pre{margin:0;padding:18px;font:14.5px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--roof);padding-top:10px}
+.steps li::before{content:counter(s);font:700 1.5rem var(--mono);color:var(--orange);display:block}
+.steps span{color:var(--soft);font-size:.95rem;display:block}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--sky);border-color:var(--ink)}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none}
+.parts li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.parts li:first-child{grid-column:span 2}
+.parts em{font:700 .85rem var(--mono);font-style:normal;color:var(--orange)}
+.parts h3{margin:.15em 0 .3em;font-size:1.08rem}
+.parts p{margin:0;color:var(--soft);font-size:.95rem}
+.flow{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:#fffdf8}
+.flow img{display:block;width:100%;min-width:760px;height:auto}
+.truth{background:var(--card);border-block:1px solid var(--line)}
+.truth ul{padding-left:1.2em;max-width:50em}
+footer{padding-block:34px 50px;color:var(--soft);font-size:.92rem}
+@media (max-width:820px){.hero>div.wrap{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.parts{grid-template-columns:1fr}.parts li:first-child{grid-column:auto}nav a{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hero">
+<header class="wrap">
+  <div class="brand"><i></i><span data-zh="橙子之家" data-en="OrangeHouse">橙子之家</span></div>
+  <nav><a href="#deploy" data-zh="安装" data-en="Install">安装</a><a href="#parts" data-zh="里面有什么" data-en="What is inside">里面有什么</a><a data-repo href="#" data-zh="源码" data-en="Source">源码</a><button id="lang" type="button">English</button></nav>
+</header>
+<div class="wrap">
+  <div>
+    <h1 data-zh-html="AI 会忘，<br><b>程序不会。</b>" data-en-html="AI forgets.<br><b>Programs don't.</b>">AI 会忘，<br><b>程序不会。</b></h1>
+    <p class="lead" data-zh="橙子之家是放在你自己电脑上的私人 AI 系统。规矩、记忆和检查都写成文件和小程序，换哪家 AI 来干活，都先过同一道门。" data-en="OrangeHouse is a private AI system on your own computer. Rules, memory and checks are plain files and small programs, so whichever AI does the work passes the same gates.">橙子之家是放在你自己电脑上的私人 AI 系统。规矩、记忆和检查都写成文件和小程序，换哪家 AI 来干活，都先过同一道门。</p>
+    <a class="cta" href="#deploy" data-zh="让我的 AI 助手来装" data-en="Let my AI assistant install it">让我的 AI 助手来装</a><a data-repo href="#" data-zh="看源码" data-en="Read the source">看源码</a>
+  </div>
+  <figure>
+    <svg class="house" viewBox="0 0 420 400" role="img" aria-labelledby="ht">
+      <title id="ht">A house with thirteen lit windows</title>
+      <path d="M28 160 210 28l182 132v14H28z" fill="var(--roof)"/>
+      <rect x="298" y="52" width="34" height="62" fill="var(--roof)"/>
+      <rect x="52" y="174" width="316" height="206" fill="var(--wall)"/>
+      <rect x="20" y="380" width="380" height="8" rx="4" fill="var(--wall)"/>
+      <g id="windows"></g>
+    </svg>
+    <figcaption id="cap" data-zh="十三扇窗，一扇是一样工具。指上去看看。" data-en="Thirteen windows, one for each tool. Point at one.">十三扇窗，一扇是一样工具。指上去看看。</figcaption>
+  </figure>
+</div>
+</div>
+
+<section id="deploy"><div class="wrap">
+  <h2 data-zh="复制这段话，交给你的 AI 助手" data-en="Copy this and give it to your AI assistant">复制这段话，交给你的 AI 助手</h2>
+  <p class="sub" data-zh="适用于能在你电脑上运行命令的助手，比如 Claude Code、Codex。装到 Mac mini、其他苹果电脑或 Windows 电脑。普通的网页聊天碰不到你的电脑，用不了这个办法。" data-en="For assistants that can run commands on your computer, such as Claude Code or Codex, on a Mac mini, another Mac or a Windows PC. A plain web chat cannot reach your computer.">适用于能在你电脑上运行命令的助手，比如 Claude Code、Codex。装到 Mac mini、其他苹果电脑或 Windows 电脑。普通的网页聊天碰不到你的电脑，用不了这个办法。</p>
+  <div class="prompt">
+    <div class="bar"><span data-zh="发给助手的话" data-en="Message for your assistant">发给助手的话</span><button type="button" data-copy="prompt" data-zh="复制" data-en="Copy">复制</button></div>
+    <pre id="prompt"></pre>
+  </div>
+  <ol class="steps">
+    <li><b data-zh="查电脑" data-en="Checks">查电脑</b><span data-zh="看有没有需要的 Python 和 Git。" data-en="Looks for Python and Git.">看有没有需要的 Python 和 Git。</span></li>
+    <li><b data-zh="问你几句" data-en="Asks">问你几句</b><span data-zh="装到哪、有哪些订阅、想要哪些功能。" data-en="Where to install, what you have, what you want.">装到哪、有哪些订阅、想要哪些功能。</span></li>
+    <li><b data-zh="给你看计划" data-en="Shows the plan">给你看计划</b><span data-zh="你说好才动手，不覆盖、不删你的文件。" data-en="Nothing is written until you agree. Nothing is overwritten.">你说好才动手，不覆盖、不删你的文件。</span></li>
+    <li><b data-zh="装完自测" data-en="Tests">装完自测</b><span data-zh="跑每一样自带的测试，告诉你结果。" data-en="Runs each part's own tests and reports.">跑每一样自带的测试，告诉你结果。</span></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <h2 data-zh="想自己动手" data-en="Or do it yourself">想自己动手</h2>
+  <p class="sub" data-zh="需要 Python 3.9 或更新版本和 Git。" data-en="Needs Python 3.9 or newer and Git.">需要 Python 3.9 或更新版本和 Git。</p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-os="mac" aria-selected="true">Mac</button><button type="button" role="tab" data-os="win" aria-selected="false">Windows</button></div>
+  <div class="prompt"><div class="bar"><span id="osname">macOS</span><button type="button" data-copy="cmd" data-zh="复制" data-en="Copy">复制</button></div><pre id="cmd"></pre></div>
+</div></section>
+
+<section id="parts"><div class="wrap">
+  <h2 data-zh="里面有什么" data-en="What is inside">里面有什么</h2>
+  <p class="sub" data-zh="十三样可以分开用的工具。括号里是自带测试的条数。" data-en="Thirteen tools you can use separately. The number is how many tests each one ships with.">十三样可以分开用的工具。括号里是自带测试的条数。</p>
+  <ul class="parts" id="list"></ul>
+</div></section>
+
+<section><div class="wrap">
+  <h2 data-zh="一件活怎么走" data-en="How one task travels">一件活怎么走</h2>
+  <p class="sub" data-zh="干活的不能给自己打分，放行前由程序检查。图里的每一步在仓库里都有对应的工具，它们目前是分开的，没有一条命令串起来。" data-en="The worker never grades its own work, and programs check before anything passes. Each step has a matching tool. They are separate today; no single command wires them together.">干活的不能给自己打分，放行前由程序检查。图里的每一步在仓库里都有对应的工具，它们目前是分开的，没有一条命令串起来。</p>
+  <div class="flow"><img id="flowimg" src="assets/flow.zh-CN.svg" alt="一件活怎么走"></div>
+</div></section>
+
+<section class="truth"><div class="wrap">
+  <h2 data-zh="先把话说清楚" data-en="Before you install">先把话说清楚</h2>
+  <ul>
+    <li data-zh="它不调用任何模型，也不替你保管订阅登录。接哪家 AI 由你自己接。" data-en="It calls no model and stores no subscription login. You connect your own AI.">它不调用任何模型，也不替你保管订阅登录。接哪家 AI 由你自己接。</li>
+    <li data-zh="安装向导只拷贝和自测。聊天软件、定时任务要照各自的说明接。" data-en="The installer only copies and tests. Chat apps and schedules follow each part's README.">安装向导只拷贝和自测。聊天软件、定时任务要照各自的说明接。</li>
+    <li data-zh="专用手机那一样只做过无硬件预演。" data-en="The spare-phone tool has only been run without hardware.">专用手机那一样只做过无硬件预演。</li>
+    <li id="winstatus" data-zh="Mac 和 Windows 上的自带测试和试装由 GitHub 的机器自动跑过。真人在自己的 Windows 电脑上装，还没有试过。" data-en="Tests and a trial install run automatically on GitHub machines for Mac and Windows. Nobody has yet tried it by hand on a personal Windows PC.">Mac 和 Windows 上的自带测试和试装由 GitHub 的机器自动跑过。真人在自己的 Windows 电脑上装，还没有试过。</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap"><span data-zh="MIT 许可。署名：OrangeHouse contributors。" data-en="MIT License. OrangeHouse contributors.">MIT 许可。署名：OrangeHouse contributors。</span> <a data-repo href="#">GitHub</a></div></footer>
+
+<script>
+(function(){
+  var site = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
+  if (site.slice(-1) !== '/') site += '/';
+  var m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  var repo = m ? 'https://github.com/' + m[1] + '/' + (location.pathname.split('/')[1] || 'orangehouse') : '';
+  var P = [
+    ['houserules','家规','模板、回收站、备份、写入拦截、状态检查、任务清单。','House rules','Templates, recycle bin, backup, write guard, state check, task list.',121],
+    ['tools/writing-check','写作检查','查要对外发的文字里有没有套话。','Writing check','Flags stock phrases in text you plan to publish.',35],
+    ['tools/local-core','把关五件套','选另一家核对、范围检查、证据指纹、隐私扫描。','Gate tools','Reviewer choice, scope check, fingerprints, privacy scan.',36],
+    ['tools/kickoff','开工程序','每次开工先把规矩和进度印出来。','Start of work','Prints rules and status before any work starts.',15],
+    ['tools/outbox','统一出口','要告诉你的话只走一个口，分四档。','One outlet','One gate for messages to you, four levels.',18],
+    ['tools/status-board','看板','一条消息随时刷新，显示现在在干什么。','Status board','One message that stays current.',26],
+    ['tools/daily-brief','早报','从本地文件生成过去一天的小结。','Daily brief','A summary of the past day from local files.',18],
+    ['tools/schedule-check','定时复查','查定时程序还在不在、上次跑得怎样。','Schedule check','Are your scheduled jobs alive, and how did they go.',27],
+    ['tools/reading-collector','收藏与阅读','链接变成以后搜得到的卡片。','Reading cards','Turn links into searchable cards.',23],
+    ['tools/dispatch-lite','按余量派活','干活的那一家不能验自己。最小版。','Quota dispatch','The worker never reviews itself. Minimal version.',17],
+    ['tools/assistant-isolation','工作私事分开','两个助理的搭法和检查程序。','Two assistants','A guide and checkers for keeping private life apart.',30],
+    ['tools/installer','安装向导','问几句，装好，自测。','Installer','Asks, installs, tests.',9],
+    ['tools/esp32-phone','专用手机','旧手机加小板子，撞到付款画面就停手。','Spare phone','Old phone plus a small board; stops at payment screens.',27]
+  ];
+  var lang = (navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  try { lang = localStorage.getItem('oh-lang') || lang; } catch (e) {}
+  var os = /Windows/.test(navigator.userAgent) ? 'win' : 'mac';
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg', spots = [], i;
+  for (i = 0; i < 4; i++) spots.push([78 + i * 74, 194]);
+  for (i = 0; i < 4; i++) spots.push([78 + i * 74, 252]);
+  for (i = 0; i < 4; i++) spots.push([78 + i * 74, 310]);
+  spots.push([188, 100]);
+  spots.forEach(function (s, n) {
+    var r = document.createElementNS(NS, 'rect');
+    [['x', s[0]], ['y', s[1]], ['width', 42], ['height', 40], ['rx', 5], ['class', 'win'], ['tabindex', 0]].forEach(function (a) { r.setAttribute(a[0], a[1]); });
+    r.style.animationDelay = (n * 0.09) + 's';
+    function show() { var p = P[n]; $('cap').textContent = lang === 'zh' ? p[1] + '：' + p[2] : p[3] + ': ' + p[4]; }
+    r.addEventListener('mouseenter', show); r.addEventListener('focus', show); r.addEventListener('click', show);
+    $('windows').appendChild(r);
+  });
+  function texts() {
+    var repoText = repo || (lang === 'zh' ? '<本项目的 GitHub 仓库地址>' : '<the GitHub address of this project>');
+    $('prompt').textContent = lang === 'zh'
+      ? '请帮我在这台电脑上部署橙子之家（OrangeHouse）。\n\n安装说明：' + site + 'AGENT-INSTALL.md\n代码仓库：' + repoText + '\n\n先把安装说明整份读完，再一步步做。装之前先问我问题、给我看计划，我同意了才动手。不要覆盖或删除我的任何文件，不要向我要密码或密钥。装完用大白话告诉我装了什么、在哪里、哪些还要我自己接。'
+      : 'Please install OrangeHouse on this computer.\n\nInstall guide: ' + site + 'AGENT-INSTALL.md\nRepository: ' + repoText + '\n\nRead the whole guide first, then follow it step by step. Ask me the questions and show me the plan before writing anything. Do not overwrite or delete my files and do not ask for passwords or keys. At the end tell me in plain words what was installed, where, and what I still have to connect myself.';
+    var py = os === 'win' ? 'py -3' : 'python3';
+    $('cmd').textContent = 'git clone ' + (repo || repoText) + ' orangehouse-src\ncd orangehouse-src\n' + py + ' tools/installer/install.py' + (lang === 'zh' ? ' --language zh-CN' : '');
+    $('osname').textContent = os === 'win' ? 'Windows · PowerShell' : 'macOS · Terminal';
+    document.querySelectorAll('[data-os]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-os') === os); });
+  }
+  function render() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-' + lang + ']').forEach(function (e) { e.textContent = e.getAttribute('data-' + lang); });
+    document.querySelectorAll('[data-' + lang + '-html]').forEach(function (e) { e.innerHTML = e.getAttribute('data-' + lang + '-html'); });
+    $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+    var list = $('list'); list.textContent = '';
+    P.forEach(function (p) {
+      var li = document.createElement('li'), em = document.createElement('em'), h = document.createElement('h3'), d = document.createElement('p'), a = document.createElement('a');
+      em.textContent = p[0] + ' (' + p[5] + ')';
+      a.textContent = lang === 'zh' ? p[1] : p[3];
+      if (repo) a.href = repo + '/tree/main/' + p[0];
+      h.appendChild(a); d.textContent = lang === 'zh' ? p[2] : p[4];
+      li.appendChild(em); li.appendChild(h); li.appendChild(d); list.appendChild(li);
+    });
+    $('flowimg').src = lang === 'zh' ? 'assets/flow.zh-CN.svg' : 'assets/flow.svg';
+    $('flowimg').alt = lang === 'zh' ? '一件活怎么走' : 'How one task travels';
+    document.querySelectorAll('[data-repo]').forEach(function (a) { if (repo) a.href = repo; });
+    texts();
+  }
+  $('lang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('oh-lang', lang); } catch (e) {} render(); });
+  document.querySelectorAll('[data-os]').forEach(function (b) { b.addEventListener('click', function () { os = b.getAttribute('data-os'); texts(); }); });
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var node = $(b.getAttribute('data-copy'));
+      function done(ok) { b.textContent = ok ? (lang === 'zh' ? '已复制' : 'Copied') : (lang === 'zh' ? '请手动选中复制' : 'Select and copy'); setTimeout(function () { b.textContent = b.getAttribute('data-' + lang); }, 1800); }
+      function pick() { var r = document.createRange(); r.selectNodeContents(node); var s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(node.textContent).then(function () { done(true); }, pick); else pick();
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "max_steps_per_session": 30,
+  "max_stagnant_screens": 3,
+  "stop_flag_path": "~/your-space/phone-agent/STOP",
+  "blocked_apps": [
+    "Wallet",
+    "钱包",
+    "Passwords",
+    "密码",
+    "Banking",
+    "手机银行"
+  ],
+  "hard_stop_keywords": {
+    "payment": [
+      "确认支付",
+      "立即付款",
+      "指纹支付",
+      "面容支付",
+      "转账",
+      "Apple Pay",
+      "Pay Now",
+      "Confirm Payment",
+      "Place Order",
+      "Checkout"
+    ],
+    "authentication": [
+      "验证码",
+      "短信验证码",
+      "输入密码",
+      "锁屏密码",
+      "双重认证",
+      "授权登录",
+      "Verification Code",
+      "One-Time Code",
+      "Enter Passcode",
+      "Password",
+      "Face ID",
+      "Touch ID"
+    ],
+    "destructive": [
+      "永久删除",
+      "注销账号",
+      "恢复出厂",
+      "抹掉所有内容",
+      "Delete Account",
+      "Erase All Content",
+      "Factory Reset"
+    ]
+  },
+  "pause_for_human_keywords": {
+    "outbound_action": [
+      "确认发送",
+      "立即发布",
+      "提交订单",
+      "拨打电话",
+      "Send Message",
+      "Post Now",
+      "Submit Form",
+      "Call Now"
+    ],
+    "permission_prompt": [
+      "允许跟踪",
+      "访问通讯录",
+      "访问照片",
+      "Allow Tracking",
+      "Access Contacts",
+      "Access Photos"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "work": {
+    "name": "alex",
+    "role": "work",
+    "workspace_dir": "~/your-space/work",
+    "config_dir": "~/your-space/config/claude-work",
+    "session_dir": "~/your-space/sessions/work",
+    "os_user": "work-assistant",
+    "channel_plugin": "telegram@claude-plugins-official",
+    "allowed_paths": [
+      "~/your-space/work",
+      "~/your-space/handoff"
+    ],
+    "denied_paths": [
+      "~/your-space/private",
+      "~/your-space/config/claude-private",
+      "~/your-space/sessions/private"
+    ]
+  },
+  "private": {
+    "name": "maya",
+    "role": "private",
+    "workspace_dir": "~/your-space/private",
+    "config_dir": "~/your-space/config/claude-private",
+    "session_dir": "~/your-space/sessions/private",
+    "os_user": "private-assistant",
+    "channel_plugin": "local-only",
+    "allowed_paths": [
+      "~/your-space/private",
+      "~/your-space/handoff"
+    ],
+    "denied_paths": [
+      "~/your-space/work",
+      "~/your-space/config/claude-work",
+      "~/your-space/sessions/work"
+    ]
+  },
+  "handoff_dir": "~/your-space/handoff",
+  "conclusion_policy": {
+    "max_chars": 140,
+    "max_sentences": 1,
+    "allow_newlines": false,
+    "fallback_message": "Unable to confirm without exposing private details."
+  }
+}

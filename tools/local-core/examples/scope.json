@@ -1,0 +1,8 @@
+{
+  "grants": [
+    {"path": "result.json", "kind": "file", "read": true},
+    {"path": "notes.md", "kind": "file", "read": true},
+    {"path": "drafts", "kind": "directory", "read": true, "write": true}
+  ],
+  "protected": [{"path": "drafts/private", "kind": "directory"}]
+}

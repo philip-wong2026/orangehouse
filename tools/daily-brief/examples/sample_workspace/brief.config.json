@@ -1,0 +1,18 @@
+{
+  "title": "Daily Brief",
+  "lang": "en",
+  "timezone_offset": "+08:00",
+  "send_time": "08:30",
+  "window_hours": 24,
+  "weekly_day": 6,
+  "weekly_window_days": 7,
+  "tasks_file": "tasks.json",
+  "logs_dir": "logs",
+  "ledger_file": "ledger.json",
+  "archive_dir": "briefs",
+  "state_file": ".daily_brief_state.json",
+  "currency": "USD",
+  "weekly_budget": 200.0,
+  "max_items_per_section": 10,
+  "stale_blocker_days": 2
+}

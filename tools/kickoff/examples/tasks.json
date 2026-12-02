@@ -1,0 +1,42 @@
+{
+  "tasks": [
+    {
+      "id": "DEMO-1",
+      "project": "demo",
+      "title": "Count Shelf C fiction books",
+      "status": "in_progress",
+      "priority": "high",
+      "due": "2026-12-05",
+      "note": "About 40 paperbacks left on the top row"
+    },
+    {
+      "id": "DEMO-2",
+      "project": "demo",
+      "title": "Add filter for unread books",
+      "status": "todo",
+      "priority": "medium",
+      "due": "2026-12-10"
+    },
+    {
+      "id": "DEMO-3",
+      "project": "demo",
+      "title": "Export Shelf A and Shelf B CSV",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "id": "GLOBAL-1",
+      "project": "",
+      "title": "Run monthly local backup check",
+      "status": "todo",
+      "priority": "low"
+    },
+    {
+      "id": "GARDEN-1",
+      "project": "garden",
+      "title": "Check balcony herb soil moisture",
+      "status": "todo",
+      "priority": "medium"
+    }
+  ]
+}

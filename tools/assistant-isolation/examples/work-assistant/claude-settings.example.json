@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(~/your-space/work/**)",
+      "Edit(~/your-space/work/**)",
+      "Write(~/your-space/work/**)",
+      "Read(~/your-space/handoff/responses/**)",
+      "Write(~/your-space/handoff/requests/**)"
+    ],
+    "deny": [
+      "Read(~/your-space/private/**)",
+      "Edit(~/your-space/private/**)",
+      "Write(~/your-space/private/**)",
+      "Read(~/your-space/config/claude-private/**)",
+      "Edit(~/your-space/config/claude-private/**)",
+      "Write(~/your-space/config/claude-private/**)",
+      "Read(~/your-space/sessions/private/**)",
+      "Edit(~/your-space/sessions/private/**)",
+      "Write(~/your-space/sessions/private/**)",
+      "Bash(cat *private*)",
+      "Bash(ls *private*)"
+    ]
+  },
+  "env": {
+    "CLAUDE_CONFIG_DIR": "~/your-space/config/claude-work"
+  }
+}

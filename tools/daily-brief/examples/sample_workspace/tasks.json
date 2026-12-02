@@ -1,0 +1,60 @@
+{
+  "tasks": [
+    {
+      "id": "T-101",
+      "title": "Publish v0.2 backup script",
+      "status": "done",
+      "project": "Infra",
+      "owner": "Alex",
+      "completed_at": "2026-03-07T16:40:00+08:00",
+      "summary": "Added checksum check and local rotation"
+    },
+    {
+      "id": "T-102",
+      "title": "Finish grocery inventory import",
+      "status": "done",
+      "project": "HomeOps",
+      "owner": "Sam",
+      "completed_at": "2026-03-05T14:20:00+08:00",
+      "summary": "Imported 42 pantry items into CSV"
+    },
+    {
+      "id": "T-103",
+      "title": "Previous week router firmware audit",
+      "status": "done",
+      "project": "Infra",
+      "owner": "Alex",
+      "completed_at": "2026-02-27T11:00:00+08:00",
+      "summary": "Verified baseline settings"
+    },
+    {
+      "id": "T-104",
+      "title": "Sync sensor data from living room node",
+      "status": "blocked",
+      "project": "HomeOps",
+      "owner": "Lin",
+      "blocked_since": "2026-03-05T10:00:00+08:00",
+      "blocker_reason": "USB serial cable drops connection after sleep"
+    },
+    {
+      "id": "T-105",
+      "title": "Choose backup retention window",
+      "status": "needs_decision",
+      "project": "Infra",
+      "owner": "Alex",
+      "decision_prompt": "Pick default retention before turning on nightly snapshots",
+      "decision_options": ["14 days", "30 days", "90 days"],
+      "decision_deadline": "2026-03-09"
+    },
+    {
+      "id": "T-106",
+      "title": "Approve coffee subscription switch",
+      "status": "done",
+      "project": "HomeOps",
+      "owner": "Sam",
+      "completed_at": "2026-03-04T09:15:00+08:00",
+      "decision_resolved_at": "2026-03-04T09:00:00+08:00",
+      "summary": "Switched to bi-weekly whole bean delivery"
+    }
+  ]
+}

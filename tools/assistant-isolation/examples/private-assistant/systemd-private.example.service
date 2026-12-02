@@ -1,0 +1,22 @@
+[Unit]
+Description=Isolated Private Assistant Worker (One-Sentence Handoff Only)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=private-assistant
+Group=private-assistant
+UMask=0077
+WorkingDirectory=%h/your-space/private
+Environment=CLAUDE_CONFIG_DIR=%h/your-space/config/claude-private
+Environment=ASSISTANT_ROLE=private
+Environment=ASSISTANT_CHANNEL_MODE=local-only
+
+# OS-level filesystem hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=%h/your-space/private %h/your-space/config/claude-private %h/your-space/sessions/private %h/your-space/handoff/responses
+ReadOnlyPaths=%h/your-space/handoff/requests
+
+ExecStart=/usr/bin/env python3 %h/your-space/tools/assistant_isolation/cli.py audit --config %h/your-space/isolation-policy.json --check-fs

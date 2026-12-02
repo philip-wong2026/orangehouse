@@ -1,0 +1,11 @@
+{
+  "quotas": {
+    "alpha": {"updated_at": "2030-01-01T12:00:00+08:00", "remaining_percent": 65},
+    "beta": {"updated_at": "2030-01-01T12:00:00+08:00", "remaining_percent": 60}
+  },
+  "availability": {
+    "alpha": {"known": true, "busy_seconds": null},
+    "beta": {"known": true, "busy_seconds": null},
+    "gamma": {"known": true, "busy_seconds": null}
+  }
+}

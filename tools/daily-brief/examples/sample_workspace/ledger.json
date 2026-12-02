@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "date": "2026-03-02",
+      "category": "Cloud",
+      "description": "Object storage monthly bill",
+      "amount": 18.5,
+      "hours": 0.5,
+      "project": "Infra",
+      "kind": "expense"
+    },
+    {
+      "date": "2026-03-04",
+      "category": "Hardware",
+      "description": "Replacement USB-C sensor cable",
+      "amount": 24.0,
+      "hours": 1.5,
+      "project": "HomeOps",
+      "kind": "expense"
+    },
+    {
+      "date": "2026-03-06",
+      "category": "API",
+      "description": "Weekly model tokens",
+      "amount": 32.4,
+      "hours": 4.0,
+      "project": "Infra",
+      "kind": "expense"
+    },
+    {
+      "date": "2026-03-07",
+      "category": "Maintenance",
+      "description": "Backup verification and log cleanup",
+      "amount": 0.0,
+      "hours": 2.5,
+      "project": "Infra",
+      "kind": "time"
+    },
+    {
+      "date": "2026-02-26",
+      "category": "API",
+      "description": "Prior week model tokens",
+      "amount": 29.0,
+      "hours": 5.0,
+      "project": "Infra",
+      "kind": "expense"
+    }
+  ]
+}

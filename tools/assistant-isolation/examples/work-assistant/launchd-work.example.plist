@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.your-space.work-assistant</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>claude</string>
+    <string>--channels</string>
+    <string>plugin:telegram@claude-plugins-official</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>~/your-space/work</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>CLAUDE_CONFIG_DIR</key>
+    <string>~/your-space/config/claude-work</string>
+    <key>ASSISTANT_ROLE</key>
+    <string>work</string>
+    <key>WORK_CHAT_BOT_TOKEN</key>
+    <string>REPLACE_WITH_YOUR_BOT_TOKEN</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>~/your-space/sessions/work/stdout.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>~/your-space/sessions/work/stderr.log</string>
+</dict>
+</plist>

@@ -1,0 +1,14 @@
+# Example crontab for demo and tests (fictional jobs only)
+SHELL=/bin/sh
+
+# job: cron:sync-calendar
+0 */6 * * * python3 scripts/sync_calendar.py
+
+# job: cron:export-notes
+30 7 * * * python3 scripts/export_notes.py
+
+# job: cron:archive-photos
+0 3 * * 0 python3 scripts/archive_photos.py
+
+# Intentional malformed schedule for config check demo
+99 25 * * * python3 scripts/daily_backup.py

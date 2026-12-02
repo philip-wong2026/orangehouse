@@ -1,0 +1,14 @@
+{
+  "com.example.healthy-backup": {
+    "last_run": "2026-12-01T11:45:00Z",
+    "status": "ok",
+    "exit_code": 0,
+    "message": "backup ok"
+  },
+  "cron:healthy-sync": {
+    "last_run": "2026-12-01T08:01:00Z",
+    "status": "ok",
+    "exit_code": 0,
+    "message": "sync ok"
+  }
+}

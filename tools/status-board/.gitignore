@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+board_state.json
+board_state.json.lock
+board_state.archive.jsonl
+board_preview.md

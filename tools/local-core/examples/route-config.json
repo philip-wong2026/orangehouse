@@ -1,0 +1,9 @@
+{
+  "workers": {
+    "builder": {"enabled": true, "allow_sensitive": false},
+    "editor": {"enabled": true, "allow_sensitive": false},
+    "controller": {"enabled": true, "allow_sensitive": true}
+  },
+  "default_worker": "controller",
+  "kind_routes": {"code": "builder", "writing": "editor", "decision": "controller"}
+}

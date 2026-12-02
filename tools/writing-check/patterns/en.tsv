@@ -1,0 +1,17 @@
+# English stock-phrase list. Three tab-separated columns: regex <TAB> level (block or warn) <TAB> advice.
+# block = send back, the checker exits with code 2; warn = hint only. Lines starting with # and blank lines are skipped.
+# Matching is case-insensitive.
+\bdelv(e|es|ed|ing)\b	block	AI vocabulary; say the plain verb
+\btapestry\b|\btestament to\b|\brealm of\b|\blandscape of\b	block	inflated metaphor; name the thing
+\bseamless(ly)?\b	block	marketing word; say how the parts connect
+\bleverag(e|es|ed|ing)\b|\bharness(es|ed|ing)?\b|\bempower(s|ed|ing)?\b|\bunlock(s|ed|ing)?\b|\belevat(e|es|ed|ing)\b	block	buzz verb; say what it actually does
+\bcutting-edge\b|\bgame[- ]chang(er|ing)\b|\brevolutioni[sz](e|es|ed|ing)\b|\bgroundbreaking\b	block	hype; state the concrete change
+\bin today'?s\b|\bin the ever-evolving\b	block	empty opener; start from a specific thing
+\bit'?s worth noting\b|\bit is important to note\b|\bnotably\b	block	signpost filler; just say it
+\bfurthermore\b|\bmoreover\b|\bin conclusion\b|\bin summary\b|\bto summari[sz]e\b	block	essay connective; cut it
+\blet'?s dive\b|\bdive into\b|\bhere'?s (what|why|how)\b	block	throat-clearing; start with the point
+\bnot (just|only) .{1,40}?(, | — |—)(it'?s|but)\b	block	false contrast; state the second half
+\bI hope this helps\b|\bfeel free to\b|\blet me know if\b	block	chatbot sign-off; cut it
+\bgreat question\b|\bI'?d be happy to\b|\bas an AI\b	block	chatbot voice; cut it
+\bpivotal\b|\bcrucial\b|\bvibrant\b|\brobust\b|\bholistic\b|\bnuanced\b	warn	AI-frequent adjective; keep it only if it is precise
+\bplays? a (key|vital|crucial|significant) role\b	warn	inflated importance; say what the thing does

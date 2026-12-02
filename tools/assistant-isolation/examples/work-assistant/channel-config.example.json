@@ -1,0 +1,26 @@
+{
+  "assistant_name": "alex",
+  "role": "work",
+  "channel": {
+    "plugin": "telegram@claude-plugins-official",
+    "install_command": "/plugin install telegram@claude-plugins-official",
+    "launch_flags": [
+      "--channels",
+      "plugin:telegram@claude-plugins-official"
+    ],
+    "bot_token_env": "WORK_CHAT_BOT_TOKEN",
+    "allowed_sender_ids": [
+      "100000001"
+    ],
+    "dm_policy": "allowlist"
+  },
+  "runtime": {
+    "claude_config_dir": "~/your-space/config/claude-work",
+    "working_directory": "~/your-space/work",
+    "handoff_directory": "~/your-space/handoff"
+  },
+  "private_handoff": {
+    "mode": "one-sentence-only",
+    "direct_private_access": false
+  }
+}

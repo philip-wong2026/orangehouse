@@ -1,0 +1,10 @@
+{
+  "providers": {
+    "alpha": {"model": "your-alpha-review-model", "enabled": true},
+    "beta": {"model": "your-beta-review-model", "enabled": true},
+    "gamma": {"model": "your-gamma-review-model", "enabled": false}
+  },
+  "routes": {"alpha": ["beta", "gamma"], "beta": ["alpha"], "gamma": ["alpha", "beta"]},
+  "fresh_seconds": 900,
+  "busy_fallback_seconds": 300
+}

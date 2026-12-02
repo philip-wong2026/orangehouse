@@ -1,0 +1,10 @@
+{
+  "device_label": "spare-iphone-12-mini",
+  "screen_width": 375,
+  "screen_height": 812,
+  "hid_units_per_pt_x": 0.92,
+  "hid_units_per_pt_y": 0.92,
+  "origin_offset_x": 0,
+  "origin_offset_y": 0,
+  "home_before_tap": true
+}
