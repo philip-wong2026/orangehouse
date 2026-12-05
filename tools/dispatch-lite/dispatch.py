@@ -30,12 +30,57 @@ VALID_VERDICTS = ("pass", "fail", "unclear")
 
 ALLOWED_TRANSITIONS = {
     None: {"queued"},
-    "queued": {"working"},
+    "queued": {"working", "stopped"},
     "working": {"review"},
     "review": {"done", "queued", "stopped"},
     "done": set(),
-    "stopped": set(),
+    "stopped": {"queued"},
 }
+
+DEFAULT_STRONG_KEYWORDS = [
+    "花钱",
+    "付费",
+    "购买",
+    "注册",
+    "登录",
+    "对外发布",
+    "发布到",
+    "删除",
+    "改网络",
+    "spend money",
+    "pay for",
+    "register",
+    "sign up",
+    "log in",
+    "publish",
+    "delete",
+    "change network",
+]
+
+NEGATION_TOKENS = (
+    "不",
+    "没",
+    "没有",
+    "无",
+    "禁止",
+    "别",
+    "不用",
+    "勿",
+    "非",
+    "未",
+    "不要",
+    "不得",
+    "不许",
+    "不必",
+    "not ",
+    "no ",
+    "never",
+    "without",
+    "don't",
+    "do not",
+)
+
+PATH_LIKE_RE = re.compile(r"(?:[\w.\-]+/)+[\w.\-]*|[\w.\-]+\.[A-Za-z0-9]{1,8}\b")
 
 FORBIDDEN_SECRET_KEYS = {
     "api_key",
@@ -183,6 +228,7 @@ class PoolConfig:
     priority: int = 100
     worker_command: List[str] = field(default_factory=list)
     reviewer_command: List[str] = field(default_factory=list)
+    text_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -192,6 +238,12 @@ class AppConfig:
     default_stop_line: float
     default_max_attempts: int
     pools: Dict[str, PoolConfig]
+    sandbox_allowed_write_roots: List[Path] = field(default_factory=list)
+    sandbox_forbidden_read: List[str] = field(default_factory=list)
+    strong_keywords: List[str] = field(
+        default_factory=lambda: list(DEFAULT_STRONG_KEYWORDS)
+    )
+    strong_negation_window: int = 8
 
 
 @dataclass(frozen=True)
@@ -240,6 +292,14 @@ class TaskState:
     last_verdict: Optional[str] = None
     last_verdict_note: Optional[str] = None
     stop_reason: Optional[str] = None
+    description: str = ""
+    read_files: List[str] = field(default_factory=list)
+    planned_artifact_path: Optional[str] = None
+    intended_worker: Optional[str] = None
+    red_flags: List[Dict[str, Any]] = field(default_factory=list)
+    strong_matter: Optional[Dict[str, Any]] = None
+    strong_approved: bool = False
+    approvals: List[Dict[str, Any]] = field(default_factory=list)
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
     history: List[Dict[str, Any]] = field(default_factory=list)
@@ -266,6 +326,14 @@ class TaskState:
             "last_verdict": self.last_verdict,
             "last_verdict_note": self.last_verdict_note,
             "stop_reason": self.stop_reason,
+            "description": self.description,
+            "read_files": list(self.read_files),
+            "planned_artifact_path": self.planned_artifact_path,
+            "intended_worker": self.intended_worker,
+            "red_flags": [dict(f) for f in self.red_flags],
+            "strong_matter": dict(self.strong_matter) if self.strong_matter else None,
+            "strong_approved": self.strong_approved,
+            "approvals": [dict(a) for a in self.approvals],
             "created_at": self.created_at,
             "updated_at": self.updated_at,
         }
@@ -364,6 +432,9 @@ def load_config(config_path: Path) -> AppConfig:
         reviewer_cmd = _parse_command_list(
             entry.get("reviewer_command", []), f"pools[{pool_id}].reviewer_command"
         )
+        text_only = entry.get("text_only", False)
+        if not isinstance(text_only, bool):
+            raise DispatchError(f"Pool '{pool_id}' text_only must be a boolean.")
         pools[pool_id] = PoolConfig(
             id=pool_id,
             family=family,
@@ -372,7 +443,57 @@ def load_config(config_path: Path) -> AppConfig:
             priority=priority,
             worker_command=worker_cmd,
             reviewer_command=reviewer_cmd,
+            text_only=text_only,
         )
+
+    sandbox_allowed: List[Path] = []
+    sandbox_forbidden: List[str] = []
+    raw_sandbox = raw.get("sandbox", {})
+    if raw_sandbox is not None:
+        if not isinstance(raw_sandbox, dict):
+            raise DispatchError("Config 'sandbox' must be a JSON object.")
+        raw_roots = raw_sandbox.get("allowed_write_roots", [])
+        if not isinstance(raw_roots, list) or any(
+            not isinstance(x, str) or not x.strip() for x in raw_roots
+        ):
+            raise DispatchError(
+                "Config 'sandbox.allowed_write_roots' must be a list of non-empty strings."
+            )
+        for root_raw in raw_roots:
+            root_path = Path(root_raw).expanduser()
+            if not root_path.is_absolute():
+                root_path = (config_dir / root_path).resolve()
+            sandbox_allowed.append(root_path)
+        raw_forbidden = raw_sandbox.get("forbidden_read", [])
+        if not isinstance(raw_forbidden, list) or any(
+            not isinstance(x, str) or not x.strip() for x in raw_forbidden
+        ):
+            raise DispatchError(
+                "Config 'sandbox.forbidden_read' must be a list of non-empty strings."
+            )
+        sandbox_forbidden = [x.strip() for x in raw_forbidden]
+
+    strong_keywords = list(DEFAULT_STRONG_KEYWORDS)
+    strong_window = 8
+    raw_strong = raw.get("strong_matter", {})
+    if raw_strong is not None:
+        if not isinstance(raw_strong, dict):
+            raise DispatchError("Config 'strong_matter' must be a JSON object.")
+        raw_keywords = raw_strong.get("keywords")
+        if raw_keywords is not None:
+            if not isinstance(raw_keywords, list) or any(
+                not isinstance(x, str) or not x.strip() for x in raw_keywords
+            ):
+                raise DispatchError(
+                    "Config 'strong_matter.keywords' must be a list of non-empty strings."
+                )
+            strong_keywords = [x.strip() for x in raw_keywords]
+        raw_window = raw_strong.get("negation_window", 8)
+        if isinstance(raw_window, bool) or not isinstance(raw_window, int) or raw_window < 0:
+            raise DispatchError(
+                "Config 'strong_matter.negation_window' must be a non-negative integer."
+            )
+        strong_window = raw_window
 
     return AppConfig(
         config_dir=config_dir,
@@ -380,6 +501,10 @@ def load_config(config_path: Path) -> AppConfig:
         default_stop_line=default_stop_line,
         default_max_attempts=default_max_attempts,
         pools=pools,
+        sandbox_allowed_write_roots=sandbox_allowed,
+        sandbox_forbidden_read=sandbox_forbidden,
+        strong_keywords=strong_keywords,
+        strong_negation_window=strong_window,
     )
 
 
@@ -452,6 +577,147 @@ def validate_criteria(criteria_list: Sequence[str]) -> List[str]:
         cleaned.append(item)
 
     return cleaned
+
+
+def detect_strong_matter(
+    text: str, keywords: Sequence[str], negation_window: int = 8
+) -> Optional[Dict[str, Any]]:
+    """Detect strong-matter keywords, ignoring negated mentions.
+
+    A keyword hit counts only when the text right before it (within
+    ``negation_window`` characters) carries no negation token such as
+    不/没/禁止/别/不用 or "not"/"never". Returns None when nothing counts.
+    """
+    if not text:
+        return None
+    lowered = text.lower()
+    matched: List[str] = []
+    negated: List[str] = []
+    for keyword in keywords:
+        kw = keyword.strip()
+        if not kw:
+            continue
+        kw_lower = kw.lower()
+        start = 0
+        while True:
+            idx = lowered.find(kw_lower, start)
+            if idx < 0:
+                break
+            window_start = max(0, idx - max(negation_window, 0))
+            prefix = lowered[window_start:idx]
+            if any(tok in prefix for tok in NEGATION_TOKENS):
+                if kw not in negated:
+                    negated.append(kw)
+            else:
+                if kw not in matched:
+                    matched.append(kw)
+            start = idx + max(len(kw_lower), 1)
+    if not matched:
+        return None
+    return {"matched": matched, "negated": negated}
+
+
+def _normalize_path_text(value: str) -> str:
+    text = value.strip().replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    return text
+
+
+def _path_matches_forbidden(candidate: str, forbidden: Sequence[str]) -> Optional[str]:
+    cand = _normalize_path_text(candidate)
+    cand_lower = cand.lower()
+    for raw_prefix in forbidden:
+        prefix = _normalize_path_text(raw_prefix)
+        if not prefix:
+            continue
+        if cand_lower == prefix.lower() or cand_lower.startswith(prefix.lower()):
+            return raw_prefix
+        if prefix.lower() in cand_lower:
+            return raw_prefix
+    return None
+
+
+def _resolve_config_relative(config: AppConfig, raw_path: str) -> Path:
+    path = Path(raw_path).expanduser()
+    if not path.is_absolute():
+        path = (config.config_dir / path).resolve()
+    return path
+
+
+def run_precheck(
+    config: AppConfig,
+    description: str,
+    read_files: Sequence[str],
+    planned_artifact_path: Optional[str],
+    worker_pool: Optional[PoolConfig],
+) -> List[Dict[str, Any]]:
+    """Doomed-task precheck: flag problems at creation, never reject the task.
+
+    Returns red flags. Each flag has kind/detail/auto_fixable/resolved.
+    """
+    flags: List[Dict[str, Any]] = []
+
+    for read_file in read_files:
+        hit = _path_matches_forbidden(read_file, config.sandbox_forbidden_read)
+        if hit is not None:
+            flags.append(
+                {
+                    "kind": "forbidden_read",
+                    "detail": f"read file '{read_file}' matches forbidden prefix '{hit}'",
+                    "auto_fixable": False,
+                    "resolved": False,
+                }
+            )
+    if description:
+        for raw_prefix in config.sandbox_forbidden_read:
+            prefix = _normalize_path_text(raw_prefix)
+            if prefix and prefix.lower() in description.lower():
+                flags.append(
+                    {
+                        "kind": "forbidden_read",
+                        "detail": f"description references forbidden prefix '{raw_prefix}'",
+                        "auto_fixable": False,
+                        "resolved": False,
+                    }
+                )
+
+    if (
+        worker_pool is not None
+        and worker_pool.text_only
+        and not read_files
+        and description
+        and PATH_LIKE_RE.search(description)
+    ):
+        flags.append(
+            {
+                "kind": "text_only_missing_reads",
+                "detail": (
+                    f"text-only pool '{worker_pool.id}' cannot open files, but the task "
+                    "mentions file paths without declaring --read-file inputs"
+                ),
+                "auto_fixable": False,
+                "resolved": False,
+            }
+        )
+
+    if planned_artifact_path:
+        resolved = _resolve_config_relative(config, planned_artifact_path)
+        if not resolved.parent.exists():
+            flags.append(
+                {
+                    "kind": "artifact_parent_missing",
+                    "detail": f"artifact parent directory does not exist: {resolved.parent}",
+                    "auto_fixable": True,
+                    "resolved": False,
+                }
+            )
+
+    return flags
+
+
+def unresolved_flags(task: TaskState) -> List[Dict[str, Any]]:
+    return [f for f in task.red_flags if not f.get("resolved")]
 
 
 def read_quota(pool: PoolConfig) -> QuotaReading:
@@ -680,6 +946,12 @@ def replay_ledger(ledger_path: Path) -> Dict[str, TaskState]:
                 criteria=list(data["criteria"]),
                 status="queued",
                 max_attempts=int(data["max_attempts"]),
+                description=str(data.get("description", "")),
+                read_files=[str(x) for x in data.get("read_files", [])],
+                planned_artifact_path=data.get("planned_artifact_path"),
+                intended_worker=data.get("intended_worker"),
+                red_flags=[dict(f) for f in data.get("red_flags", [])],
+                strong_matter=data.get("strong_matter"),
                 created_at=ts,
                 updated_at=ts,
             )
@@ -748,6 +1020,66 @@ def replay_ledger(ledger_path: Path) -> Dict[str, TaskState]:
             task.last_verdict_note = str(data["note"])
             task.fail_count = int(data["fail_count"])
             task.stop_reason = data.get("stop_reason")
+            task.updated_at = ts
+            task.history.append(ev)
+
+        elif ev_type == "red_flag_added":
+            task = _require_task(tasks, task_id)
+            flag = data.get("flag")
+            if isinstance(flag, dict):
+                task.red_flags.append(dict(flag))
+            task.updated_at = ts
+            task.history.append(ev)
+
+        elif ev_type == "red_flag_fixed":
+            task = _require_task(tasks, task_id)
+            kind = data.get("kind")
+            detail = data.get("detail")
+            for flag in task.red_flags:
+                if flag.get("kind") == kind and (
+                    detail is None or flag.get("detail") == detail
+                ):
+                    flag["resolved"] = True
+                    flag["fix_note"] = data.get("fix_note", "")
+            task.updated_at = ts
+            task.history.append(ev)
+
+        elif ev_type == "task_stopped":
+            task = _require_task(tasks, task_id)
+            _assert_transition(task.status, "stopped", "stop")
+            task.status = "stopped"
+            task.stop_reason = data.get("stop_reason")
+            if data.get("strong_matter") is not None:
+                task.strong_matter = data.get("strong_matter")
+            task.updated_at = ts
+            task.history.append(ev)
+
+        elif ev_type == "approval_recorded":
+            task = _require_task(tasks, task_id)
+            action = str(data.get("action", ""))
+            if task.status != "stopped":
+                raise DispatchError(
+                    f"Ledger error: approval_recorded requires stopped, got {task.status}"
+                )
+            task.approvals.append(
+                {
+                    "action": action,
+                    "channel": data.get("channel", "cli"),
+                    "note": data.get("note", ""),
+                    "timestamp": ts,
+                }
+            )
+            if action == "resume":
+                _assert_transition(task.status, "queued", "approve")
+                task.status = "queued"
+                task.stop_reason = None
+                task.strong_approved = True
+                if data.get("new_max_attempts") is not None:
+                    task.max_attempts = int(data["new_max_attempts"])
+            elif action == "stop":
+                task.stop_reason = data.get("stop_reason") or task.stop_reason
+            else:
+                raise DispatchError(f"Unknown approval action in ledger: {action}")
             task.updated_at = ts
             task.history.append(ev)
 
@@ -840,6 +1172,10 @@ def cmd_new(
     criteria: Sequence[str],
     task_id: Optional[str] = None,
     max_attempts: Optional[int] = None,
+    description: str = "",
+    read_files: Optional[Sequence[str]] = None,
+    artifact_path: Optional[str] = None,
+    worker: Optional[str] = None,
 ) -> Dict[str, Any]:
     clean_title = title.strip() if isinstance(title, str) else ""
     if not clean_title:
@@ -853,12 +1189,32 @@ def cmd_new(
     if isinstance(attempts_limit, bool) or not isinstance(attempts_limit, int) or attempts_limit < 1:
         raise DispatchError("--max-attempts must be a positive integer.")
 
+    clean_description = description.strip() if isinstance(description, str) else ""
+    clean_read_files = [
+        str(x).strip() for x in (read_files or []) if str(x).strip()
+    ]
+    clean_artifact = artifact_path.strip() if artifact_path else None
+    worker_pool: Optional[PoolConfig] = None
+    if worker:
+        if worker not in config.pools:
+            raise DispatchError(f"Unknown worker pool: {worker}")
+        worker_pool = config.pools[worker]
+
     tasks = replay_ledger(ledger_path)
     tid = task_id.strip() if task_id else next_task_id(tasks)
     if not tid:
         raise DispatchError("Task ID cannot be blank.")
     if tid in tasks:
         raise DispatchError(f"Task ID already exists: {tid}")
+
+    strong = detect_strong_matter(
+        "\n".join([clean_title, clean_description] + validated_criteria),
+        config.strong_keywords,
+        config.strong_negation_window,
+    )
+    red_flags = run_precheck(
+        config, clean_description, clean_read_files, clean_artifact, worker_pool
+    )
 
     _assert_transition(None, "queued", "new")
     append_ledger_event(
@@ -869,6 +1225,12 @@ def cmd_new(
             "title": clean_title,
             "criteria": validated_criteria,
             "max_attempts": attempts_limit,
+            "description": clean_description,
+            "read_files": clean_read_files,
+            "planned_artifact_path": clean_artifact,
+            "intended_worker": worker,
+            "red_flags": red_flags,
+            "strong_matter": strong,
         },
     )
     updated = replay_ledger(ledger_path)[tid]
@@ -943,6 +1305,85 @@ def cmd_start(
             f"Worker pool '{pool.id}' is not eligible ({reading.status}): {reading.reason}"
         )
 
+    # Red-flag gate: recheck the text-only rule against the actual pool,
+    # refuse to start on unfixable flags, auto-fix the fixable ones.
+    if pool.text_only and not task.read_files and task.description and PATH_LIKE_RE.search(task.description):
+        already = any(
+            f.get("kind") == "text_only_missing_reads" and not f.get("resolved")
+            for f in task.red_flags
+        )
+        if not already:
+            flag = {
+                "kind": "text_only_missing_reads",
+                "detail": (
+                    f"text-only pool '{pool.id}' cannot open files, but the task "
+                    "mentions file paths without declaring --read-file inputs"
+                ),
+                "auto_fixable": False,
+                "resolved": False,
+            }
+            append_ledger_event(ledger_path, "red_flag_added", task_id, {"flag": flag})
+            task = replay_ledger(ledger_path)[task_id]
+
+    blocking = [
+        f
+        for f in unresolved_flags(task)
+        if not f.get("auto_fixable")
+        and not (f.get("kind") == "text_only_missing_reads" and not pool.text_only)
+    ]
+    if blocking:
+        details = "; ".join(
+            f"{f.get('kind')}: {f.get('detail')}" for f in blocking
+        )
+        raise DispatchError(
+            f"Start refused by red-flag gate for {task_id}: {details}. "
+            "Fix the task scope or inputs, then create a corrected task."
+        )
+
+    for flag in list(unresolved_flags(task)):
+        if flag.get("kind") == "text_only_missing_reads" and not pool.text_only:
+            append_ledger_event(
+                ledger_path,
+                "red_flag_fixed",
+                task_id,
+                {
+                    "kind": flag.get("kind"),
+                    "detail": flag.get("detail"),
+                    "fix_note": f"actual worker pool '{pool.id}' is not text-only",
+                },
+            )
+        elif flag.get("kind") == "artifact_parent_missing" and task.planned_artifact_path:
+            resolved_artifact = _resolve_config_relative(
+                config, task.planned_artifact_path
+            )
+            resolved_artifact.parent.mkdir(parents=True, exist_ok=True)
+            append_ledger_event(
+                ledger_path,
+                "red_flag_fixed",
+                task_id,
+                {
+                    "kind": flag.get("kind"),
+                    "detail": flag.get("detail"),
+                    "fix_note": f"created artifact parent directory {resolved_artifact.parent}",
+                },
+            )
+    task = replay_ledger(ledger_path)[task_id]
+
+    # Strong-matter gate: stop for approval instead of starting.
+    if task.strong_matter and not task.strong_approved:
+        matched = ", ".join(task.strong_matter.get("matched", []))
+        stop_reason = (
+            f"Strong-matter gate: matched [{matched}]; stopped for approval. "
+            f"Run 'approve {task_id} --action resume' to continue."
+        )
+        append_ledger_event(
+            ledger_path,
+            "task_stopped",
+            task_id,
+            {"stop_reason": stop_reason, "strong_matter": task.strong_matter},
+        )
+        raise DispatchError(stop_reason)
+
     next_attempt = task.attempt + 1
     if next_attempt > task.max_attempts:
         raise DispatchError(
@@ -996,6 +1437,7 @@ def cmd_deliver(
     artifact: Optional[str],
     raw_output: Optional[str],
     summary: str = "",
+    config: Optional[AppConfig] = None,
 ) -> Dict[str, Any]:
     tasks = replay_ledger(ledger_path)
     task = _require_task(tasks, task_id)
@@ -1029,6 +1471,18 @@ def cmd_deliver(
         raise DispatchError(
             f"Delivery rejected: unsupported artifact path type: {artifact_path}"
         )
+
+    if config is not None and config.sandbox_allowed_write_roots:
+        inside = any(
+            artifact_path == root or root in artifact_path.parents
+            for root in config.sandbox_allowed_write_roots
+        )
+        if not inside:
+            roots_text = ", ".join(str(r) for r in config.sandbox_allowed_write_roots)
+            raise DispatchError(
+                f"Delivery rejected: artifact {artifact_path} is outside sandbox "
+                f"allowed write roots [{roots_text}]."
+            )
 
     if not raw_output_path.is_file():
         raise DispatchError(
@@ -1234,6 +1688,121 @@ def cmd_list(
     return rows
 
 
+def cmd_approve(
+    ledger_path: Path,
+    task_id: str,
+    action: str,
+    channel: str = "cli",
+    note: str = "",
+) -> Dict[str, Any]:
+    """Approval channel for stopped tasks (CLI fallback for button approval)."""
+    if action not in ("resume", "stop"):
+        raise DispatchError(
+            f"Invalid approval action {action!r}; must be 'resume' or 'stop'."
+        )
+    tasks = replay_ledger(ledger_path)
+    task = _require_task(tasks, task_id)
+    if task.status != "stopped":
+        raise DispatchError(
+            f"Cannot approve task {task_id} in status '{task.status}'; expected 'stopped'."
+        )
+
+    clean_channel = channel.strip() or "cli"
+    clean_note = note.strip()
+    if action == "resume":
+        new_max = task.max_attempts
+        if task.attempt >= task.max_attempts:
+            new_max = task.max_attempts + 1
+        append_ledger_event(
+            ledger_path,
+            "approval_recorded",
+            task_id,
+            {
+                "action": "resume",
+                "channel": clean_channel,
+                "note": clean_note,
+                "new_max_attempts": new_max,
+            },
+        )
+    else:
+        stop_reason = f"Stopped confirmed via {clean_channel} approval."
+        if clean_note:
+            stop_reason += f" Note: {clean_note}"
+        append_ledger_event(
+            ledger_path,
+            "approval_recorded",
+            task_id,
+            {
+                "action": "stop",
+                "channel": clean_channel,
+                "note": clean_note,
+                "stop_reason": stop_reason,
+            },
+        )
+
+    updated = replay_ledger(ledger_path)[task_id]
+    return updated.to_dict(include_history=False)
+
+
+def cmd_patrol(ledger_path: Path) -> List[Dict[str, Any]]:
+    """Rule-based patrol diagnosis for stopped or repeatedly failed tasks.
+
+    Report only: never changes task state and never calls a model.
+    """
+    tasks = replay_ledger(ledger_path)
+    report: List[Dict[str, Any]] = []
+    for task in tasks.values():
+        if task.status != "stopped" and task.fail_count < 2:
+            continue
+
+        flags = unresolved_flags(task)
+        hard_flags = [f for f in flags if not f.get("auto_fixable")]
+        evidence = {
+            "status": task.status,
+            "attempt": task.attempt,
+            "max_attempts": task.max_attempts,
+            "fail_count": task.fail_count,
+            "stop_reason": task.stop_reason,
+            "red_flags": [dict(f) for f in flags],
+            "strong_matter": dict(task.strong_matter) if task.strong_matter else None,
+            "strong_approved": task.strong_approved,
+        }
+
+        if task.status == "stopped" and task.strong_matter and not task.strong_approved:
+            diagnosis = "Strong-matter gate stopped this task before it started."
+            suggestion = "await_approval"
+            action_text = f"Run 'approve {task.task_id} --action resume' to let it proceed, or '--action stop' to close it."
+        elif hard_flags:
+            kinds = ", ".join(str(f.get("kind")) for f in hard_flags)
+            diagnosis = f"Unresolved red flags block this task: {kinds}."
+            suggestion = "narrow_and_redispatch"
+            action_text = "Narrow the task scope or declare the missing inputs, create a corrected task, then close this one with approve --action stop."
+        elif task.status == "stopped" and task.attempt >= task.max_attempts:
+            diagnosis = "Attempts exhausted after fail verdicts."
+            suggestion = "switch_line"
+            action_text = f"Approve resume to grant one more attempt and start on a different family, or approve stop to close: 'approve {task.task_id} --action resume'."
+        elif task.status == "stopped":
+            diagnosis = "Stopped for a human decision (unclear verdict or confirmed stop)."
+            suggestion = "await_approval"
+            action_text = f"Decide with 'approve {task.task_id} --action resume' or '--action stop'."
+        else:
+            diagnosis = "Repeated fail verdicts while still queued."
+            suggestion = "switch_line"
+            action_text = "Pick a worker from a different family for the next attempt."
+
+        report.append(
+            {
+                "task_id": task.task_id,
+                "title": task.title,
+                "diagnosis": diagnosis,
+                "suggestion": suggestion,
+                "action": action_text,
+                "evidence": evidence,
+            }
+        )
+    return report
+
+
 # ---- CLI formatting and parser ----
 
 def _format_task_summary(task: Dict[str, Any]) -> str:
@@ -1258,6 +1827,20 @@ def _format_task_summary(task: Dict[str, Any]) -> str:
         )
     if task.get("stop_reason"):
         lines.append(f"  Stopped:  {task['stop_reason']}")
+    if task.get("description"):
+        lines.append(f"  Desc:     {task['description']}")
+    if task.get("planned_artifact_path"):
+        lines.append(f"  Planned:  {task['planned_artifact_path']}")
+    if task.get("read_files"):
+        lines.append(f"  Reads:    {', '.join(task['read_files'])}")
+    if task.get("strong_matter"):
+        matched = ", ".join(task["strong_matter"].get("matched", []))
+        approved = " (approved)" if task.get("strong_approved") else ""
+        lines.append(f"  Strong:   {matched}{approved}")
+    for flag in task.get("red_flags", []):
+        state = "resolved" if flag.get("resolved") else "OPEN"
+        fix = "auto-fixable" if flag.get("auto_fixable") else "blocking"
+        lines.append(f"  RedFlag:  [{state}/{fix}] {flag.get('kind')}: {flag.get('detail')}")
     lines.append("  Criteria:")
     for item in task["criteria"]:
         lines.append(f"    - {item}")
@@ -1351,6 +1934,28 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Max attempts before stopping for human decision.",
     )
+    p_new.add_argument(
+        "--description",
+        default="",
+        help="Task description used by precheck and strong-matter detection.",
+    )
+    p_new.add_argument(
+        "--read-file",
+        action="append",
+        default=[],
+        dest="read_files",
+        help="Declared input file the task needs to read (repeatable).",
+    )
+    p_new.add_argument(
+        "--artifact-path",
+        default=None,
+        help="Planned artifact path; precheck flags a missing parent directory.",
+    )
+    p_new.add_argument(
+        "--worker",
+        default=None,
+        help="Intended worker pool ID for precheck (text-only rules).",
+    )
 
     p_pick = sub.add_parser(
         "pick", parents=[common], help="Pick a worker pool by remaining quota."
@@ -1431,6 +2036,31 @@ def build_parser() -> argparse.ArgumentParser:
         "--status", default=None, choices=VALID_STATUSES, help="Filter by task status."
     )
 
+    p_approve = sub.add_parser(
+        "approve",
+        parents=[common],
+        help="Approve a stopped task: resume it or confirm the stop.",
+    )
+    p_approve.add_argument("task_id", help="Stopped task ID.")
+    p_approve.add_argument(
+        "--action",
+        required=True,
+        choices=("resume", "stop"),
+        help="resume requeues the task; stop confirms termination.",
+    )
+    p_approve.add_argument(
+        "--channel",
+        default="cli",
+        help="Approval channel recorded in the ledger (default: cli).",
+    )
+    p_approve.add_argument("--note", default="", help="Optional approval note.")
+
+    sub.add_parser(
+        "patrol",
+        parents=[common],
+        help="Diagnose stopped or repeatedly failed tasks (report only).",
+    )
+
     return parser
 
 
@@ -1464,7 +2094,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     as_json = bool(getattr(args, "as_json", False))
 
-    needs_config = args.command in {"new", "pick", "start", "review-pick", "verdict"}
+    needs_config = args.command in {
+        "new",
+        "pick",
+        "start",
+        "deliver",
+        "review-pick",
+        "verdict",
+    }
 
     try:
         config, ledger_path = _resolve_config_and_ledger(args, needs_config)
@@ -1478,6 +2115,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 criteria=args.criteria,
                 task_id=args.task_id,
                 max_attempts=args.max_attempts,
+                description=args.description,
+                read_files=args.read_files,
+                artifact_path=args.artifact_path,
+                worker=args.worker,
             )
             if as_json:
                 print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -1524,6 +2165,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 artifact=args.artifact,
                 raw_output=args.raw_output,
                 summary=args.summary,
+                config=config,
             )
             if as_json:
                 print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -1565,6 +2207,34 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             else:
                 print(_format_task_summary(payload))
 
+        elif args.command == "approve":
+            payload = cmd_approve(
+                ledger_path=ledger_path,
+                task_id=args.task_id,
+                action=args.action,
+                channel=args.channel,
+                note=args.note,
+            )
+            if as_json:
+                print(json.dumps(payload, ensure_ascii=False, indent=2))
+            else:
+                print(_format_task_summary(payload))
+
+        elif args.command == "patrol":
+            report = cmd_patrol(ledger_path=ledger_path)
+            if as_json:
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+            else:
+                if not report:
+                    print("Patrol: no stopped or repeatedly failed tasks.")
+                else:
+                    for item in report:
+                        print(
+                            f"{item['task_id']}  [{item['evidence']['status']}]  "
+                            f"{item['diagnosis']}"
+                        )
+                        print(f"  Suggestion: {item['suggestion']} | {item['action']}")
+
         elif args.command == "list":
             rows = cmd_list(ledger_path=ledger_path, status_filter=args.status)
             if as_json:
@@ -1574,11 +2244,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     print("No tasks found.")
                 else:
                     for row in rows:
+                        open_flags = sum(
+                            1 for f in row.get("red_flags", []) if not f.get("resolved")
+                        )
                         print(
                             f"{row['task_id']}  {row['status']:<8}  "
                             f"attempt={row['attempt']}/{row['max_attempts']}  "
                             f"worker={row['worker_id'] or '-'}  "
                             f"reviewer={row['reviewer_id'] or '-'}  "
+                            f"redflags={open_flags}  "
                             f"{row['title']}"
                         )
         else:

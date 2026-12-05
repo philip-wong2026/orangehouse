@@ -2,6 +2,34 @@
   "ledger_path": "tasks.jsonl",
   "default_stop_line": 20.0,
   "default_max_attempts": 2,
+  "sandbox": {
+    "allowed_write_roots": [
+      "."
+    ],
+    "forbidden_read": [
+      "secrets/",
+      "private/",
+      "~/.ssh/"
+    ]
+  },
+  "strong_matter": {
+    "keywords": [
+      "花钱",
+      "付费",
+      "购买",
+      "注册",
+      "登录",
+      "对外发布",
+      "删除",
+      "改网络",
+      "pay for",
+      "register",
+      "log in",
+      "publish",
+      "delete"
+    ],
+    "negation_window": 8
+  },
   "pools": [
     {
       "id": "alpha-main",
@@ -178,6 +206,81 @@
         "fake_reviewer.py",
         "--pool",
         "{pool_id}",
+        "--task-id",
+        "{task_id}",
+        "--artifact",
+        "{artifact_path}",
+        "--raw-output",
+        "{raw_output_path}",
+        "--attempt",
+        "{attempt}"
+      ]
+    },
+    {
+      "id": "text-main",
+      "family": "family-e",
+      "quota_file": "quotas/text-main.json",
+      "stop_line": 20.0,
+      "priority": 1,
+      "text_only": true,
+      "worker_command": [
+        "python3",
+        "-B",
+        "fake_worker.py",
+        "--pool",
+        "{pool_id}",
+        "--task-id",
+        "{task_id}",
+        "--title",
+        "{title}",
+        "--attempt",
+        "{attempt}",
+        "--out-dir",
+        "{work_dir}"
+      ],
+      "reviewer_command": [
+        "python3",
+        "-B",
+        "fake_reviewer.py",
+        "--pool",
+        "{pool_id}",
+        "--task-id",
+        "{task_id}",
+        "--artifact",
+        "{artifact_path}",
+        "--raw-output",
+        "{raw_output_path}",
+        "--attempt",
+        "{attempt}"
+      ]
+    },
+    {
+      "id": "official-cli-example",
+      "family": "family-official",
+      "quota_file": "quotas/official-cli-example.json",
+      "stop_line": 20.0,
+      "priority": 9,
+      "worker_command": [
+        "python3",
+        "-B",
+        "official_cli_wrapper.py",
+        "--cli",
+        "claude",
+        "--task-id",
+        "{task_id}",
+        "--title",
+        "{title}",
+        "--attempt",
+        "{attempt}",
+        "--out-dir",
+        "{work_dir}"
+      ],
+      "reviewer_command": [
+        "python3",
+        "-B",
+        "official_cli_wrapper.py",
+        "--cli",
+        "codex",
         "--task-id",
         "{task_id}",
         "--artifact",

@@ -102,10 +102,23 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
             fixed_verdict,
         ]
 
+    (quotas_dir / "text-main.json").write_text(
+        json.dumps({"remaining_pct": 90.0, "updated_at": "2026-12-05T00:00:00Z"}),
+        encoding="utf-8",
+    )
+
     config = {
         "ledger_path": str(ledger_path),
         "default_stop_line": 20.0,
         "default_max_attempts": 2,
+        "sandbox": {
+            "allowed_write_roots": [str(run_dir)],
+            "forbidden_read": ["secrets/", "private/"],
+        },
+        "strong_matter": {
+            "keywords": ["花钱", "注册", "登录", "删除", "pay for", "delete"],
+            "negation_window": 8,
+        },
         "pools": [
             {
                 "id": "alpha-main",
@@ -149,6 +162,16 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "quota_file": str(quotas_dir / "delta-unknown.json"),
                 "stop_line": 20.0,
                 "priority": 1,
+                "worker_command": worker_cmd(),
+                "reviewer_command": reviewer_cmd("pass"),
+            },
+            {
+                "id": "text-main",
+                "family": "family-e",
+                "quota_file": str(quotas_dir / "text-main.json"),
+                "stop_line": 20.0,
+                "priority": 1,
+                "text_only": True,
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -334,8 +357,109 @@ def main() -> int:
     print(f"Exit code: {rc} | {err}")
     assert rc != 0
 
-    # 10. List tasks and show append-only ledger count
-    section("10. Task list and append-only ledger summary")
+    # 11. Precheck red flag blocks start (forbidden read path)
+    section("11. Precheck red flag blocks start (T-003 reads a forbidden path)")
+    rc, out, err = run_cli(
+        base
+        + [
+            "new",
+            "--title",
+            "Summarize a secret file",
+            "--criteria",
+            "Summary file summary.md exists and contains 3 lines.",
+            "--description",
+            "读取 secrets/key.txt 并汇总到 summary.md 文件",
+            "--read-file",
+            "secrets/key.txt",
+        ]
+    )
+    assert rc == 0, err
+    print(out)
+    rc, _, err = run_cli(base + ["start", "T-003", "--worker", "alpha-main"])
+    print(f"Start exit code: {rc} | {err}")
+    assert rc != 0
+
+    # 12. Strong-matter gate stops the task; approve resume lets it run
+    section("12. Strong-matter gate + approve resume (T-004)")
+    rc, out, err = run_cli(
+        base
+        + [
+            "new",
+            "--title",
+            "Buy a test domain",
+            "--criteria",
+            "Conclusion file conclusion.md exists and states the price in USD.",
+            "--description",
+            "花钱购买一个测试域名，并把结论写入 conclusion.md 文件",
+        ]
+    )
+    assert rc == 0, err
+    print(out)
+    rc, _, err = run_cli(base + ["start", "T-004", "--worker", "alpha-main"])
+    print(f"Start exit code: {rc} | {err}")
+    assert rc != 0
+    rc, out, err = run_cli(base + ["approve", "T-004", "--action", "resume"])
+    assert rc == 0, err
+    print(out)
+    work_dir_4 = run_dir / "work-T-004-a1"
+    rc, out, err = run_cli(
+        base + ["start", "T-004", "--worker", "alpha-main", "--run-adapter", "--work-dir", str(work_dir_4), "--json"]
+    )
+    assert rc == 0, err
+    a4_out = json.loads(out)["adapter_output"]
+    print(f"T-004 started after approval; adapter artifact: {a4_out['artifact_path']}")
+    rc, _, err = run_cli(
+        base
+        + [
+            "deliver",
+            "T-004",
+            "--artifact",
+            a4_out["artifact_path"],
+            "--raw-output",
+            a4_out["raw_output_path"],
+        ]
+    )
+    assert rc == 0, err
+    rc, _, err = run_cli(base + ["review-pick", "T-004"])
+    assert rc == 0, err
+    rc, out, err = run_cli(
+        base
+        + [
+            "verdict",
+            "T-004",
+            "--result",
+            "pass",
+            "--note",
+            "Conclusion file verified against the criteria.",
+        ]
+    )
+    assert rc == 0, err
+    print(out)
+
+    # 13. Negated strong words do not trigger the gate; patrol reports T-002
+    section("13. Negation is not strong matter (T-005) + patrol diagnosis")
+    rc, _, err = run_cli(
+        base
+        + [
+            "new",
+            "--title",
+            "Local report only",
+            "--criteria",
+            "Report file local.md exists and contains 2 lines.",
+            "--description",
+            "不花钱、不登录，只生成本地 local.md 文件",
+        ]
+    )
+    assert rc == 0, err
+    rc, out, err = run_cli(base + ["start", "T-005", "--worker", "alpha-main"])
+    assert rc == 0, err
+    print(out)
+    rc, out, err = run_cli(base + ["patrol"])
+    assert rc == 0, err
+    print(out)
+
+    # 14. List tasks and show append-only ledger count
+    section("14. Task list and append-only ledger summary")
     rc, out, err = run_cli(base + ["list"])
     assert rc == 0, err
     print(out)
