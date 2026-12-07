@@ -9,6 +9,9 @@ Exercises:
   4. Independent review-pick excluding the entire worker model family, then verdict pass -> done.
   5. Retry-on-fail loop and stopping for human decision when max attempts is reached.
   6. Rejecting illegal state transitions and verifying the append-only ledger.
+  7. Four-step routing with capability reroute, evidence pack, verification stamp.
+  8. Installer queue: unreviewed refusal, backup, formal-position test.
+  9. Gate observation scoreboard.
 """
 
 from __future__ import annotations
@@ -100,6 +103,8 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
             "{attempt}",
             "--fixed-verdict",
             fixed_verdict,
+            "--evidence-pack",
+            "{evidence_pack_path}",
         ]
 
     (quotas_dir / "text-main.json").write_text(
@@ -126,6 +131,7 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "quota_file": str(quotas_dir / "alpha-main.json"),
                 "stop_line": 20.0,
                 "priority": 1,
+                "capabilities": ["text", "code", "local", "install"],
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -135,6 +141,7 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "quota_file": str(quotas_dir / "alpha-backup.json"),
                 "stop_line": 20.0,
                 "priority": 2,
+                "capabilities": ["text", "code", "local", "install"],
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -144,6 +151,7 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "quota_file": str(quotas_dir / "beta-main.json"),
                 "stop_line": 20.0,
                 "priority": 1,
+                "capabilities": ["text", "code", "local", "install"],
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -153,6 +161,7 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "quota_file": str(quotas_dir / "gamma-main.json"),
                 "stop_line": 20.0,
                 "priority": 1,
+                "capabilities": ["text", "code", "local", "install"],
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -162,6 +171,7 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "quota_file": str(quotas_dir / "delta-unknown.json"),
                 "stop_line": 20.0,
                 "priority": 1,
+                "capabilities": ["text", "code", "local", "install"],
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -172,6 +182,7 @@ def write_demo_setup(run_dir: Path) -> Tuple[Path, Path]:
                 "stop_line": 20.0,
                 "priority": 1,
                 "text_only": True,
+                "capabilities": ["text"],
                 "worker_command": worker_cmd(),
                 "reviewer_command": reviewer_cmd("pass"),
             },
@@ -458,8 +469,157 @@ def main() -> int:
     assert rc == 0, err
     print(out)
 
-    # 14. List tasks and show append-only ledger count
-    section("14. Task list and append-only ledger summary")
+    # 14. Four-step routing, evidence pack, and verification stamp
+    section("14. Routing decision, evidence pack, verification stamp (T-006)")
+    rc, out, err = run_cli(
+        base
+        + [
+            "new",
+            "--title",
+            "Record simulator run",
+            "--criteria",
+            "Report file sim.md exists and contains 2 lines.",
+            "--description",
+            "跑模拟器录屏并把结论写入 sim.md 文件",
+            "--worker",
+            "text-main",
+            "--json",
+        ]
+    )
+    assert rc == 0, err
+    rc, out, err = run_cli(base + ["pick", "--task", "T-006", "--json"])
+    assert rc == 0, err
+    pick_data = json.loads(out)
+    decision = pick_data["routing_decision"]
+    print(f"Picked: {pick_data['selected']['pool_id']} (text-main rerouted by capability gate)")
+    print(f"Routing steps: quota={decision['quota']['eligible_pools']} "
+          f"strong_hit={decision['strong']['hit']} "
+          f"required={decision['capability']['required']} "
+          f"reroute={decision['allocation']['reroute']}")
+    work_dir_6 = run_dir / "work-T-006-a1"
+    rc, out, err = run_cli(
+        base + ["start", "T-006", "--run-adapter", "--work-dir", str(work_dir_6), "--json"]
+    )
+    assert rc == 0, err
+    a6_out = json.loads(out)["adapter_output"]
+    rc, _, err = run_cli(
+        base
+        + [
+            "deliver",
+            "T-006",
+            "--artifact",
+            a6_out["artifact_path"],
+            "--raw-output",
+            a6_out["raw_output_path"],
+        ]
+    )
+    assert rc == 0, err
+    rc, out, err = run_cli(base + ["review-pick", "T-006", "--json"])
+    assert rc == 0, err
+    pack_path = json.loads(out)["evidence_pack_path"]
+    pack = json.loads(Path(pack_path).read_text(encoding="utf-8"))
+    print(f"Evidence pack: {pack_path} ({len(pack['history'])} history events)")
+    rc, out, err = run_cli(
+        base
+        + [
+            "verdict",
+            "T-006",
+            "--result",
+            "pass",
+            "--note",
+            "Simulator report verified against evidence pack.",
+            "--json",
+        ]
+    )
+    assert rc == 0, err
+    stamp = json.loads(out)["verification_stamp"]
+    print(f"Verification stamp: by={stamp['verified_by']} tier={stamp['tier']} "
+          f"not_verified={stamp['not_verified']}")
+
+    # 15. Installer queue: reviewed files placed with backup + formal test
+    section("15. Installer queue (T-007)")
+    staging = run_dir / "staging"
+    target = run_dir / "target"
+    staging.mkdir(parents=True)
+    target.mkdir(parents=True)
+    (staging / "app.txt").write_text("new version\n", encoding="utf-8")
+    (target / "app.txt").write_text("old version\n", encoding="utf-8")
+    rc, _, err = run_cli(
+        base
+        + [
+            "new",
+            "--title",
+            "Install app update",
+            "--criteria",
+            "Target file app.txt contains the new version text.",
+            "--description",
+            "把暂存目录的文件装到目标目录并跑正式位测试",
+            "--kind",
+            "install",
+            "--install-from",
+            str(staging),
+            "--install-to",
+            str(target),
+        ]
+    )
+    assert rc == 0, err
+    rc, _, err = run_cli(base + ["install", "T-007"])
+    assert rc != 0  # unreviewed: installer refuses
+    print(f"Unreviewed install refused: {err}")
+    work_dir_7 = run_dir / "work-T-007-a1"
+    rc, out, err = run_cli(
+        base + ["start", "T-007", "--worker", "alpha-main", "--run-adapter", "--work-dir", str(work_dir_7), "--json"]
+    )
+    assert rc == 0, err
+    a7_out = json.loads(out)["adapter_output"]
+    rc, _, err = run_cli(
+        base
+        + [
+            "deliver",
+            "T-007",
+            "--artifact",
+            a7_out["artifact_path"],
+            "--raw-output",
+            a7_out["raw_output_path"],
+        ]
+    )
+    assert rc == 0, err
+    rc, _, err = run_cli(base + ["review-pick", "T-007"])
+    assert rc == 0, err
+    rc, _, err = run_cli(
+        base
+        + [
+            "verdict",
+            "T-007",
+            "--result",
+            "pass",
+            "--note",
+            "Install payload verified.",
+        ]
+    )
+    assert rc == 0, err
+    rc, out, err = run_cli(
+        base
+        + [
+            "install",
+            "T-007",
+            "--test-command",
+            "python3 -c \"assert open('app.txt').read().startswith('new')\"",
+        ]
+    )
+    assert rc == 0, err
+    print(out)
+    print(f"Target now: {(target / 'app.txt').read_text(encoding='utf-8').strip()}")
+    print(f"Backup kept: {[p.name for p in target.glob('app.txt.bak-*')]}")
+
+    # 16. Gate observation scoreboard
+    section("16. Gate report")
+    rc, out, err = run_cli(base + ["gate-report"])
+    assert rc == 0, err
+    print(out)
+
+    # 17. List tasks and show append-only ledger count
+    section("17. Task list and append-only ledger summary")
     rc, out, err = run_cli(base + ["list"])
     assert rc == 0, err
     print(out)

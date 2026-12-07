@@ -195,6 +195,7 @@ footer{border-top:1px solid var(--line2);color:var(--ink3);font-size:13px}
     <li data-zh="安装向导只做拷贝和自测。聊天软件、定时任务照各自的说明接。" data-en="The installer only copies and tests. Chat apps and schedules follow each part's README.">安装向导只做拷贝和自测。聊天软件、定时任务照各自的说明接。</li>
     <li data-zh="安装向导不联网。统一出口、看板、收藏与阅读这三样会联网（发消息、抓你给的链接），用之前先看各自的说明。仓库里没有任何个人资料。" data-en="The installer makes no network calls. Outlet, status board and reading cards do (sending messages, fetching links you give them); read each README before using them. The repository holds no personal data.">安装向导不联网。统一出口、看板、收藏与阅读这三样会联网（发消息、抓你给的链接），用之前先看各自的说明。仓库里没有任何个人资料。</li>
     <li data-zh="专用手机那一样只做过无硬件预演。" data-en="The spare-phone tool has only been run without hardware.">专用手机那一样只做过无硬件预演。</li>
+    <li data-zh="派活工具的否定句判定有边界：生僻说法仍可能误判，派单文字优先写清边界句，少靠关键词否定。细节在 dispatch-lite 的说明里。" data-en="The dispatch tool's negation reading has limits: unusual phrasings can still mislead it. Prefer explicit boundary sentences in task text over keyword negations; details are in the dispatch-lite README.">派活工具的否定句判定有边界：生僻说法仍可能误判，派单文字优先写清边界句，少靠关键词否定。细节在 dispatch-lite 的说明里。</li>
     <li data-zh="Mac、Windows 和 Linux 上的测试与试装由 GitHub 的机器自动跑。还没有人在自己的 Windows 电脑上手工装过。" data-en="Tests and a trial install run on GitHub machines for Mac, Windows and Linux. Nobody has yet installed it by hand on a personal Windows PC.">Mac、Windows 和 Linux 上的测试与试装由 GitHub 的机器自动跑。还没有人在自己的 Windows 电脑上手工装过。</li>
   </ul>
 </div></section>
@@ -211,7 +212,7 @@ footer{border-top:1px solid var(--line2);color:var(--ink3);font-size:13px}
       ['houserules','家规','模板、回收站、备份、写入拦截、状态检查、任务清单','House rules','Templates, recycle bin, backup, write guard, state check, task list',121],
       ['tools/local-core','把关五件套','选另一家核对、范围检查、证据指纹、隐私扫描','Gate tools','Reviewer choice, scope check, fingerprints, privacy scan',36],
       ['tools/writing-check','写作检查','查要对外发的文字里有没有套话','Writing check','Flags stock phrases in text you plan to publish',35],
-      ['tools/dispatch-lite','按余量派活','干活的那一家不能验自己，最小版','Quota dispatch','The worker never reviews itself, minimal version',17]
+      ['tools/dispatch-lite','按余量派活','四步分线派活，核对带证据包，便宜检查拦假完成，安装员落位，闸门可先观察','Quota dispatch','Four-step routing, evidence-backed review, cheap checks, installer queue, gates that can observe first',59]
     ]],
     [['日常','每天替你盯着'],['Daily','Watching over the day'],[
       ['tools/kickoff','开工程序','每次开工先把规矩和进度印出来','Start of work','Prints rules and status before any work starts',15],
@@ -228,7 +229,7 @@ footer{border-top:1px solid var(--line2);color:var(--ink3);font-size:13px}
     ]]
   ];
   var S=[
-    ['派活','dispatch-lite','按各家剩余额度派活，干活的那一家不能验自己。','Dispatch','dispatch-lite','Work goes by remaining quota; the worker never reviews itself.'],
+    ['派活','dispatch-lite','分线四步：核额度、判强事、判能力、再分配；干活的那一家不能验自己，核对看证据包。','Dispatch','dispatch-lite','Four-step routing: quota, strong matter, capability, then allocate. The worker never reviews itself; review reads the evidence pack.'],
     ['干活','你自己的 AI','开工先印规矩和进度（kickoff），照家规写文件。','Work','your own AI','Rules and status print first (kickoff); files follow the house rules.'],
     ['检查','local-core','范围、证据指纹、隐私扫描，由程序逐项核对。','Check','local-core','Scope, fingerprints and privacy scan are checked by programs, item by item.'],
     ['放行','outbox','要告诉你的话只走一个口，分四档，该拦的拦下。','Release','outbox','One gate for messages to you, four levels; what should stop, stops.'],
@@ -300,7 +301,7 @@ footer{border-top:1px solid var(--line2);color:var(--ink3);font-size:13px}
     ['writing-check       <span class="ok">ok</span>  35 tests',580],
     ['local-core          <span class="ok">ok</span>  36 tests',740],
     ['outbox              <span class="ok">ok</span>  18 tests',900],
-    ['dispatch-lite       <span class="ok">ok</span>  17 tests',1060],
+    ['dispatch-lite       <span class="ok">ok</span>  59 tests',1060],
     ['schedule-check      <span class="ok">ok</span>  27 tests',1220],
     ['daily-brief         <span class="ok">ok</span>  18 tests',1380],
     ['reading-collector   <span class="ok">ok</span>  23 tests',1540],

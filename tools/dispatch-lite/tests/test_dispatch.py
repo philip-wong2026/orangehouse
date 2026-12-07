@@ -531,7 +531,33 @@ class DispatchLiteTestCase(unittest.TestCase):
         snap()
 
         shown = dispatch.cmd_show(self.ledger_path, "T-001")
-        self.assertEqual(len(shown["history"]), 6)
+        # The six lifecycle events remain, in order; routing decisions, cheap
+        # checks, and the evidence pack append their own events alongside.
+        lifecycle = [
+            ev["event"]
+            for ev in shown["history"]
+            if ev["event"]
+            in {
+                "task_created",
+                "worker_picked",
+                "task_started",
+                "task_delivered",
+                "reviewer_picked",
+                "verdict_recorded",
+            }
+        ]
+        self.assertEqual(
+            lifecycle,
+            [
+                "task_created",
+                "worker_picked",
+                "task_started",
+                "task_delivered",
+                "reviewer_picked",
+                "verdict_recorded",
+            ],
+        )
+        self.assertGreaterEqual(len(shown["history"]), 6)
 
     # ---- Security & credential guard ----
 

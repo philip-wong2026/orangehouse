@@ -1,1 +1,5 @@
-{"remaining_pct": 90.0, "updated_at": "2026-12-05T00:00:00Z"}
+{
+  "remaining_pct": 90.0,
+  "weekly_remaining_pct": 93.0,
+  "five_hour_remaining_pct": 97.0
+}

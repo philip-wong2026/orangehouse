@@ -26,7 +26,7 @@ PARTS = {
     "writing-check": ("always", "Writing check", "写作检查"),
     "local-core": ("always", "Reviewer choice, scope check, fingerprints, privacy scan", "选核对方、范围检查、证据指纹、隐私扫描"),
     "outbox": ("always", "One outlet for messages to you", "统一出口"),
-    "dispatch-lite": ("two_ai", "Split work by quota, independent review", "按余量派活和独立验收"),
+    "dispatch-lite": ("two_ai", "Four-step routing, evidence-backed independent review", "四步分线派活，带证据包独立验收"),
     "schedule-check": ("always_on", "Weekly check of scheduled programs", "定时程序每周复查"),
     "status-board": ("chat", "Single-message status board", "单条状态看板"),
     "daily-brief": ("chat_or_on", "Daily brief", "早报"),

@@ -65,7 +65,15 @@
         "--raw-output",
         "{raw_output_path}",
         "--attempt",
-        "{attempt}"
+        "{attempt}",
+        "--evidence-pack",
+        "{evidence_pack_path}"
+      ],
+      "capabilities": [
+        "text",
+        "code",
+        "local",
+        "install"
       ]
     },
     {
@@ -102,7 +110,15 @@
         "--raw-output",
         "{raw_output_path}",
         "--attempt",
-        "{attempt}"
+        "{attempt}",
+        "--evidence-pack",
+        "{evidence_pack_path}"
+      ],
+      "capabilities": [
+        "text",
+        "code",
+        "local",
+        "install"
       ]
     },
     {
@@ -139,7 +155,15 @@
         "--raw-output",
         "{raw_output_path}",
         "--attempt",
-        "{attempt}"
+        "{attempt}",
+        "--evidence-pack",
+        "{evidence_pack_path}"
+      ],
+      "capabilities": [
+        "text",
+        "code",
+        "local",
+        "install"
       ]
     },
     {
@@ -176,7 +200,13 @@
         "--raw-output",
         "{raw_output_path}",
         "--attempt",
-        "{attempt}"
+        "{attempt}",
+        "--evidence-pack",
+        "{evidence_pack_path}"
+      ],
+      "capabilities": [
+        "text",
+        "code"
       ]
     },
     {
@@ -213,7 +243,14 @@
         "--raw-output",
         "{raw_output_path}",
         "--attempt",
-        "{attempt}"
+        "{attempt}",
+        "--evidence-pack",
+        "{evidence_pack_path}"
+      ],
+      "capabilities": [
+        "text",
+        "code",
+        "local"
       ]
     },
     {
@@ -251,7 +288,12 @@
         "--raw-output",
         "{raw_output_path}",
         "--attempt",
-        "{attempt}"
+        "{attempt}",
+        "--evidence-pack",
+        "{evidence_pack_path}"
+      ],
+      "capabilities": [
+        "text"
       ]
     },
     {
@@ -289,7 +331,41 @@
         "{raw_output_path}",
         "--attempt",
         "{attempt}"
+      ],
+      "capabilities": [
+        "text",
+        "code",
+        "local",
+        "install"
       ]
     }
-  ]
+  ],
+  "gates": {
+    "strong_matter": "enforce",
+    "routing": "enforce"
+  },
+  "routing": {
+    "weekly_daily_tiers": [
+      {
+        "min_weekly_used_pct": 60,
+        "daily_cap": 30
+      },
+      {
+        "min_weekly_used_pct": 85,
+        "daily_cap": 15
+      }
+    ],
+    "five_hour_background_stop_used_pct": 65,
+    "five_hour_full_stop_used_pct": 80,
+    "quota_stale_minutes": 15,
+    "allocation": "quota",
+    "same_cause_stop_rounds": 3
+  },
+  "install": {
+    "test_command": [
+      "python3",
+      "-c",
+      "import pathlib; assert pathlib.Path('{target_root}').exists()"
+    ]
+  }
 }

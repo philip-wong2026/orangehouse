@@ -27,6 +27,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         choices=("pass", "fail", "unclear"),
         help="Deterministic verdict to emit (default: pass).",
     )
+    parser.add_argument(
+        "--evidence-pack",
+        default=None,
+        help="Optional evidence pack JSON (artifact + full task history).",
+    )
     args = parser.parse_args(argv)
 
     artifact = Path(args.artifact)
@@ -51,6 +56,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 f"fake_reviewer ({args.pool}) returned fixed unclear verdict "
                 f"for attempt {args.attempt}; human check required."
             )
+
+    evidence_note = ""
+    if args.evidence_pack:
+        pack_path = Path(args.evidence_pack)
+        if pack_path.is_file():
+            try:
+                pack = json.loads(pack_path.read_text(encoding="utf-8"))
+                evidence_note = (
+                    f" Evidence pack reviewed: {len(pack.get('history', []))} history "
+                    f"events, {len(pack.get('prior_verdicts', []))} prior verdicts, "
+                    f"{len(pack.get('red_flags', []))} red flags."
+                )
+            except (OSError, json.JSONDecodeError):
+                evidence_note = " Evidence pack unreadable."
+        else:
+            evidence_note = " Evidence pack path given but file missing."
+    note = note + evidence_note
 
     payload = {
         "adapter": "fake_reviewer",
