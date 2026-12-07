@@ -182,6 +182,9 @@ POST_GUARD_WORDS = (
     "不自动重放",
     "不重放",
     "转总控台",
+    "按类排除",
+    "排除在外",
+    "予以排除",
     "is blocked",
     "are blocked",
     "is rejected",
@@ -192,8 +195,80 @@ POST_GUARD_WORDS = (
     "not rerun",
     "escalate to human",
     "route to human",
+    "excluded by category",
+    "are excluded",
+    "is excluded",
+    "ruled out",
 )
 POST_GUARD_SPAN = 40
+# After crossing one comma (mention-type keywords only), only explicit
+# block/escalate predicates count, and only turn words end the cover — a
+# sequence word like 后 in "后两类仍被拦" must not cut the guard short.
+CROSS_COMMA_GUARD_WORDS = (
+    "被拦",
+    "被拒",
+    "仍拦",
+    "拦下",
+    "拦住",
+    "拒收",
+    "不自动重放",
+    "不重放",
+    "转总控台",
+    "is blocked",
+    "are blocked",
+    "is rejected",
+    "are rejected",
+    "do not rerun",
+    "not rerun",
+    "escalate to human",
+    "route to human",
+)
+CROSS_COMMA_STOP_WORDS = (
+    "但是",
+    "然后",
+    "否则",
+    "不然",
+    "但",
+    "却",
+    "而且",
+    " but ",
+    " however",
+)
+# Recycle-bin guard: wording that routes deletion through a recycle bin /
+# trash (recoverable) does not count as destructive deletion, unless the
+# text also says to bypass or empty it.
+RECYCLE_ROUTE_WORDS = (
+    "回收站",
+    "挪进回收",
+    "recycle bin",
+    "move to trash",
+    "moved to trash",
+    "to the trash",
+)
+RECYCLE_BYPASS_WORDS = (
+    "清空回收站",
+    "不走回收站",
+    "不进回收站",
+    "绕过回收站",
+    "不经回收站",
+    "永久删除",
+    "彻底删除",
+    "物理删除",
+    "rm -rf",
+    "empty the trash",
+    "permanently delete",
+    "bypass the trash",
+)
+DELETE_KEYWORD_MARKERS = (
+    "删除",
+    "删",
+    "清空",
+    "delete",
+    "remove",
+    "erase",
+    "wipe",
+    "rm -rf",
+)
 # Mention-type keywords (names of sensitive things, not actions) may also be
 # guarded across one comma when the next clause carries no keyword of its own.
 MENTION_KEYWORD_MARKERS = ("密钥", "凭据", "代理", "token", "secret", "password", "credential")
@@ -975,10 +1050,14 @@ def _post_guard_applies(text: str, kw_end: int, keyword: str, keywords: Sequence
         elif ch in NEGATION_HARD_BREAKS and depth == 0:
             return False
         elif depth == 0 and any(
-            lowered.startswith(w, pos) for w in NEGATION_STOP_WORDS
+            lowered.startswith(w, pos)
+            for w in (CROSS_COMMA_STOP_WORDS if crossed_comma else NEGATION_STOP_WORDS)
         ):
             return False
-        if any(lowered.startswith(w, pos) for w in POST_GUARD_WORDS):
+        if any(
+            lowered.startswith(w, pos)
+            for w in (CROSS_COMMA_GUARD_WORDS if crossed_comma else POST_GUARD_WORDS)
+        ):
             return True
         pos += 1
     return False
@@ -1032,7 +1111,11 @@ def detect_strong_matter(
             is_negated = True
         if not is_negated and prev is not None and prev[2]:
             between = text[prev[1] : idx]
-            if between and all(c in _PARALLEL_CHARS or c.isspace() for c in between):
+            if (
+                between
+                and not any(c in NEGATION_HARD_BREAKS for c in between)
+                and all(c in _PARALLEL_CHARS or c.isspace() for c in between)
+            ):
                 is_negated = True  # "别碰登录、注册": 注册 rides with 登录
         if is_negated:
             if kw not in negated:
@@ -1041,6 +1124,20 @@ def detect_strong_matter(
             if kw not in matched:
                 matched.append(kw)
         prev = (idx, idx + len(kw), is_negated)
+    if negation_enabled and matched:
+        # Recycle-bin guard: deletion routed through a recycle bin / trash
+        # is recoverable and does not count, unless the text bypasses it.
+        if any(w in lowered for w in RECYCLE_ROUTE_WORDS) and not any(
+            w in lowered for w in RECYCLE_BYPASS_WORDS
+        ):
+            kept = []
+            for kw in matched:
+                if any(marker in kw.lower() for marker in DELETE_KEYWORD_MARKERS):
+                    if kw not in negated:
+                        negated.append(kw)
+                else:
+                    kept.append(kw)
+            matched = kept
     if not matched:
         return None
     return {"matched": matched, "negated": negated}

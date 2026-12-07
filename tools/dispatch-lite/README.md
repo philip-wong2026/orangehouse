@@ -178,7 +178,7 @@ At `start`, unresolved blocking flags refuse the start with an explanation; auto
 
 ## Strong-matter gate and approval channel
 
-`strong_matter.keywords` lists strong-matter terms (spending, registration, login, publishing, deletion, network changes, and Chinese equivalents). Negation is interval-based, not a fixed look-back window: a negation token governs the text after it until a clause break or a turn/sequence word, parallel lists stay negated item by item ("不涉及账号、付费与对外发布" negates all three), double negations affirm ("不得不花钱" counts), and a keyword followed by a guard predicate ("密钥库保持禁读") describes a guard rather than an action. `negation_window` sets the per-item span floor. A strong-matter task is moved to `stopped` at `start` and can only continue through approval:
+`strong_matter.keywords` lists strong-matter terms (spending, registration, login, publishing, deletion, network changes, and Chinese equivalents). Negation is interval-based, not a fixed look-back window: a negation token governs the text after it until a clause break or a turn/sequence word, parallel lists stay negated item by item ("不涉及账号、付费与对外发布" negates all three), double negations affirm ("不得不花钱" counts), and a keyword followed by a guard predicate ("密钥库保持禁读", "涉及密钥的单按类排除") describes a guard rather than an action. Deletion routed through a recycle bin or trash does not count as destructive ("清空回收站" and "不走回收站" still do). Judgement is per-field: a negation in the title never covers a keyword in the description. One judgement feeds creation, routing, claiming, and cheap checks alike, so negation coverage reaches every layer. `negation_window` sets the per-item span floor. A strong-matter task is moved to `stopped` at `start` and can only continue through approval:
 
 ```bash
 python3 -B dispatch.py approve T-004 --action resume   # requeue and proceed
@@ -197,7 +197,7 @@ Approvals record channel (default `cli`) and time; `resume` grants one extra att
 
 ## Known limitations
 
-- Negation handling covers Chinese interval logic and common English negations; exotic phrasings can still slip either way. In the production system this code was synced from, one negation sample task was still stopped at the claim layer on 2026-12-07 and its release verdict was pending at sync time — treat the negation exam cases in `tests/test_incidents.py` as the current boundary, and prefer explicit boundary wording ("范围之外的事一律不做") in task text over keyword negations.
+- Negation handling covers Chinese interval logic and common English negations; exotic phrasings can still slip either way. The production system this code was synced from extended negation coverage to its routing and claim layers on 2026-12-07, with the negation sample released and the true strong-matter sample still blocked in live runs; the corpus and boundary cases live in `tests/test_negation_layers.py`. Prefer explicit boundary wording ("范围之外的事一律不做") in task text over keyword negations.
 - The daily cap counts tasks created per UTC day against the highest reported weekly usage; it is a creation brake, not a spend meter.
 - The installer places files and runs one test command; it does not manage services, migrations, or multi-step releases.
 
@@ -234,4 +234,5 @@ The adapter contract is unchanged: print one JSON object on stdout. Official CLI
 - `tests/test_overhaul.py`: Strong-matter gate, precheck, sandbox, approval, and patrol tests.
 - `tests/test_sync_1207.py`: Four-step routing, evidence packs, cheap checks, same-cause stop, stop dispositions, installer queue, verification stamps, observation mode, and negation-interval tests.
 - `tests/test_incidents.py`: Fixed incident exam set — strong-matter miss, quota-blind routing, zero-output fake completion, evidence handoff, undispositioned stop, negation false positive — each with its expected outcome.
+- `tests/test_negation_layers.py`: Negation coverage across layers — exclusion guard predicates, cross-comma guards, the recycle-bin guard, and per-field isolation, with a corpus aligned to the production cheap check.
 - `tests/test_fresh_copy.py`: Copies `tools/dispatch-lite/` into a separate temporary directory and runs `demo.py` and `unittest` from there.
