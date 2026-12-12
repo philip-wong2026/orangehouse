@@ -1,0 +1,11 @@
+{
+  "name": "橙子之家 OrangeHouse",
+  "short_name": "OrangeHouse",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#08090a",
+  "background_color": "#08090a",
+  "display": "standalone"
+}
